@@ -1,0 +1,91 @@
+import Feather from "@expo/vector-icons/Feather";
+import { Redirect, Tabs } from "expo-router";
+import { Platform } from "react-native";
+
+import { BrandLoading } from "@/components/ui/Estados";
+import { useAuth } from "@/lib/auth";
+import { colors, fonts } from "@/theme";
+
+export default function TabsLayout() {
+  const { atleta, estado } = useAuth();
+
+  if (estado === "carregando") {
+    return <BrandLoading />;
+  }
+
+  if (!atleta) {
+    return <Redirect href="/login" />;
+  }
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.sun700,
+        tabBarInactiveTintColor: colors.inkSoft,
+        tabBarHideOnKeyboard: true,
+        tabBarLabelStyle: {
+          fontFamily: fonts.semibold,
+          fontSize: 9.5,
+          letterSpacing: 0.5,
+        },
+        tabBarLabelPosition: "below-icon",
+        tabBarStyle: {
+          backgroundColor: colors.cream50,
+          borderTopColor: colors.inkLine,
+          borderTopWidth: 1,
+          height: Platform.OS === "web" ? 64 : undefined,
+          paddingTop: 7,
+          paddingBottom: Platform.OS === "web" ? 7 : undefined,
+        },
+        tabBarItemStyle: {
+          minHeight: 48,
+        },
+        sceneStyle: {
+          backgroundColor: colors.cream,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Início",
+          tabBarAccessibilityLabel: "Início",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="home" size={size - 2} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="agenda"
+        options={{
+          title: "Agenda",
+          tabBarAccessibilityLabel: "Agenda",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="calendar" size={size - 2} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="noticias"
+        options={{
+          title: "Notícias",
+          tabBarAccessibilityLabel: "Notícias",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="file-text" size={size - 2} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: "Perfil",
+          tabBarAccessibilityLabel: "Perfil",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="user" size={size - 2} color={color as string} />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}

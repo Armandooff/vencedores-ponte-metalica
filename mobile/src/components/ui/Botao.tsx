@@ -1,0 +1,167 @@
+import Feather from "@expo/vector-icons/Feather";
+import type { ComponentProps } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+
+import { colors, fonts, radius } from "@/theme";
+
+export type BotaoVariante =
+  | "primary"
+  | "secondary"
+  | "dark"
+  | "ghost"
+  | "success"
+  | "dangerGhost";
+
+type Props = {
+  children: React.ReactNode;
+  onPress?: () => void;
+  variant?: BotaoVariante;
+  icon?: ComponentProps<typeof Feather>["name"];
+  iconPosition?: "left" | "right";
+  loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+const ESTILOS: Record<
+  BotaoVariante,
+  { fundo: string; borda: string; texto: string; icone: string }
+> = {
+  primary: {
+    fundo: colors.sun,
+    borda: colors.sun,
+    texto: colors.ink,
+    icone: colors.ink,
+  },
+  secondary: {
+    fundo: colors.white,
+    borda: colors.inkLineStrong,
+    texto: colors.ink,
+    icone: colors.ink,
+  },
+  dark: {
+    fundo: colors.ink,
+    borda: colors.ink,
+    texto: colors.white,
+    icone: colors.sun,
+  },
+  ghost: {
+    fundo: "transparent",
+    borda: colors.inkLine,
+    texto: colors.ink,
+    icone: colors.ink,
+  },
+  success: {
+    fundo: colors.successBg,
+    borda: colors.successLine,
+    texto: colors.success,
+    icone: colors.success,
+  },
+  dangerGhost: {
+    fundo: "transparent",
+    borda: colors.dangerLine,
+    texto: colors.danger,
+    icone: colors.danger,
+  },
+};
+
+export function Botao({
+  children,
+  onPress,
+  variant = "primary",
+  icon,
+  iconPosition = "left",
+  loading = false,
+  disabled = false,
+  fullWidth = false,
+  accessibilityLabel,
+  accessibilityHint,
+  style,
+  testID,
+}: Props) {
+  const cores = ESTILOS[variant];
+  const inativo = disabled || loading;
+  const rotulo =
+    accessibilityLabel ??
+    (typeof children === "string" ? children : undefined);
+
+  const conteudo = (
+    <>
+      {loading ? (
+        <ActivityIndicator size="small" color={cores.icone} />
+      ) : icon && iconPosition === "left" ? (
+        <Feather name={icon} size={16} color={cores.icone} />
+      ) : null}
+      <Text style={[styles.texto, { color: cores.texto }]}>{children}</Text>
+      {!loading && icon && iconPosition === "right" ? (
+        <Feather name={icon} size={16} color={cores.icone} />
+      ) : null}
+    </>
+  );
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={inativo}
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: inativo, busy: loading }}
+      android_ripple={{ color: "rgba(10,10,11,0.10)" }}
+      style={({ pressed }) => [
+        styles.botao,
+        {
+          backgroundColor: cores.fundo,
+          borderColor: cores.borda,
+          opacity: inativo ? 0.55 : pressed ? 0.82 : 1,
+        },
+        fullWidth && styles.larguraTotal,
+        style,
+      ]}
+    >
+      <View style={styles.conteudo}>{conteudo}</View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  botao: {
+    minHeight: 48,
+    minWidth: 48,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  larguraTotal: {
+    width: "100%",
+  },
+  conteudo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  texto: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    textAlign: "center",
+  },
+});

@@ -70,6 +70,21 @@ Para simular o admin localmente:
 NEXT_PUBLIC_APP_MODE=admin NEXT_PUBLIC_SITE_URL=http://localhost:3100 NEXT_PUBLIC_ADMIN_URL=http://localhost:3200 npm run dev -- -p 3200
 ```
 
+## App do atleta (protótipo mobile)
+
+O protótipo de app nativo fica em [`mobile/`](mobile/) e usa Expo Router + React Native + TypeScript, com a mesma conta e os mesmos dados do Supabase. Ele não altera nem substitui o site ou o admin.
+
+```bash
+cd mobile
+npm install
+cp .env.example .env   # preencha EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY
+npx expo start
+```
+
+Escaneie o QR Code com o **Expo Go** ou rode `npx expo start --web`. O cadastro de atletas continua sendo feito em https://vencedores-ponte-metalica.vercel.app/cadastro.
+
+É um protótipo para apresentação: sem publicação em lojas, sem push notifications, sem modo offline e sem painel administrativo. Contas da coordenação recebem uma mensagem clara de que o app é exclusivo para atletas. Instruções completas, estrutura e limitações em [`mobile/README.md`](mobile/README.md).
+
 ## Arquitetura
 
 ```
