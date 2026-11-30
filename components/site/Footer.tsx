@@ -19,12 +19,10 @@ const participe = [
 ];
 
 const comunidade = [
-  { href: "/agenda", label: "Agenda" },
   { href: "/noticias", label: "Notícias" },
   { href: "/historias", label: "Histórias" },
   { href: "/ajuda", label: "Central de ajuda" },
   { href: "/responsaveis", label: "Para responsáveis" },
-  { href: "/noticias#newsletter", label: "Newsletter" },
 ];
 
 export default function Footer() {

@@ -11,7 +11,6 @@ import {
 } from "@/lib/format";
 import type { CategoriaNoticia, Noticia } from "@/lib/types";
 import Modal from "@/components/ui/Modal";
-import NewsletterSecao from "@/components/noticias/NewsletterSecao";
 import {
   ArrowRight,
   Bell,
@@ -79,7 +78,7 @@ export default function NoticiasLista() {
           <div className="mt-9 flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
             <span className="inline-flex items-center gap-1.5">
               <Newspaper size={14} className="text-sun" />
-              {total} publicações
+              {total} publicaç{total === 1 ? "ão" : "ões"}
             </span>
             <span className="h-1 w-1 rounded-full bg-white/25" />
             <span>Atualizado pela coordenação</span>
@@ -89,52 +88,88 @@ export default function NoticiasLista() {
 
       <section className="bg-cream py-14">
         <div className="container-x">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {categorias.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoria(cat)}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
-                    categoria === cat
-                      ? "border-ink bg-ink text-white"
-                      : "border-ink/15 bg-white text-ink/60 hover:border-ink/40"
-                  }`}
-                >
-                  {cat === "Todas" ? "Todas" : rotuloCategoria[cat]}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full lg:max-w-xs">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/60"
-              />
-              <input
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar notícia..."
-                className="input pl-10"
-                aria-label="Buscar notícia"
-              />
-            </div>
-          </div>
-
-          {noticias.length === 0 ? (
-            <div className="mt-12 rounded-3xl border border-dashed border-ink/15 bg-white/60 p-16 text-center">
+          {total === 0 ? (
+            <div
+              role="status"
+              className="rounded-3xl border border-dashed border-ink/15 bg-white/60 p-10 text-center sm:p-16"
+            >
               <Newspaper size={32} className="mx-auto text-ink/25" />
-              <p className="mt-4 font-display text-2xl uppercase text-ink">
-                Nada por aqui ainda
+              <h2 className="mt-4 font-display text-2xl uppercase text-ink">
+                Nenhuma notícia publicada
+              </h2>
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink/60">
+                A coordenação ainda não publicou notícias. As novidades do
+                projeto também aparecem na área do atleta.
               </p>
-              <p className="mt-2 text-sm text-ink/60">
-                Tente outra categoria ou limpe a busca.
-              </p>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link href="/atletas" className="btn-ink">
+                  Entrar no portal
+                </Link>
+                <Link href="/cadastro" className="btn-ghost-dark">
+                  Inscrever atleta
+                </Link>
+              </div>
             </div>
           ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {noticias.map((noticia) => (
+            <>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  {categorias.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoria(cat)}
+                      className={`shrink-0 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
+                        categoria === cat
+                          ? "border-ink bg-ink text-white"
+                          : "border-ink/15 bg-white text-ink/60 hover:border-ink/40"
+                      }`}
+                    >
+                      {cat === "Todas" ? "Todas" : rotuloCategoria[cat]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full lg:max-w-xs">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/60"
+                  />
+                  <input
+                    value={busca}
+                    onChange={(e) => setBusca(e.target.value)}
+                    placeholder="Buscar notícia..."
+                    className="input pl-10"
+                    aria-label="Buscar notícia"
+                  />
+                </div>
+              </div>
+
+              {noticias.length === 0 ? (
+                <div className="mt-12 rounded-3xl border border-dashed border-ink/15 bg-white/60 p-16 text-center">
+                  <Newspaper size={32} className="mx-auto text-ink/25" />
+                  <p className="mt-4 font-display text-2xl uppercase text-ink">
+                    Nenhuma notícia encontrada
+                  </p>
+                  <p className="mt-2 text-sm text-ink/60">
+                    Tente outra categoria ou limpe a busca.
+                  </p>
+                  {(busca.trim() || categoria !== "Todas") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBusca("");
+                        setCategoria("Todas");
+                      }}
+                      className="btn-ghost-dark mt-6"
+                    >
+                      Limpar filtros
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {noticias.map((noticia) => (
                 <article
                   key={noticia.id}
                   className={`group flex flex-col overflow-hidden rounded-2xl border bg-cream-50 transition hover:-translate-y-1 hover:shadow-card ${
@@ -192,7 +227,9 @@ export default function NoticiasLista() {
                   </div>
                 </article>
               ))}
-            </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -223,8 +260,6 @@ export default function NoticiasLista() {
           </div>
         </div>
       </section>
-
-      <NewsletterSecao />
 
       <Modal
         open={Boolean(aberta)}

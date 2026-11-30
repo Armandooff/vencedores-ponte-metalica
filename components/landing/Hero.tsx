@@ -39,7 +39,7 @@ export default function Hero() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white sm:mt-7 sm:text-lg">
-              Bodyboard e comunidade para crianças e jovens da Praia de
+              Aulas de Bodyboard para crianças e jovens da Praia de
               Iracema. Aqui, cada onda ensina — e cada atleta descobre que pode
               ir mais longe.
             </p>

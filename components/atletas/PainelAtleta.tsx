@@ -26,6 +26,7 @@ import {
   ArrowRight,
   Bell,
   Calendar,
+  Check,
   Clock,
   Instagram,
   LogOut,
@@ -33,6 +34,7 @@ import {
   Newspaper,
   User,
   Waves,
+  X,
 } from "@/components/ui/Icons";
 
 const categorias: ("Todas" | CategoriaNoticia)[] = [
@@ -64,12 +66,60 @@ const mensagensStatus = {
 export default function PainelAtleta() {
   const router = useRouter();
   const { sessao, atletaAtual, pronto, sair } = useAuth();
-  const { db, pronto: dadosProntos } = useDados();
+  const {
+    db,
+    pronto: dadosProntos,
+    confirmarPresenca,
+    cancelarConfirmacao,
+  } = useDados();
   const [categoria, setCategoria] = useState<(typeof categorias)[number]>("Todas");
   const [noticiaAberta, setNoticiaAberta] = useState<Noticia | null>(null);
   const [perfilAberto, setPerfilAberto] = useState(false);
+  const [confirmandoEventoId, setConfirmandoEventoId] = useState<string | null>(
+    null
+  );
+  const [erroConfirmacao, setErroConfirmacao] = useState<string | null>(null);
+  const [avisoConfirmacao, setAvisoConfirmacao] = useState<string | null>(null);
   const hoje = hojeISO();
   const categoriaAtleta = atletaAtual?.categoria;
+
+  const estaConfirmado = (eventoId: string) =>
+    Boolean(
+      atletaAtual &&
+        db.confirmacoes.some(
+          (confirmacao) =>
+            confirmacao.eventoId === eventoId &&
+            confirmacao.atletaId === atletaAtual.id
+        )
+    );
+
+  const alternarConfirmacao = async (evento: Evento) => {
+    if (!atletaAtual || confirmandoEventoId) return;
+
+    const jaConfirmado = estaConfirmado(evento.id);
+    setErroConfirmacao(null);
+    setAvisoConfirmacao(null);
+    setConfirmandoEventoId(evento.id);
+
+    const resultado = jaConfirmado
+      ? await cancelarConfirmacao(evento.id, atletaAtual.id)
+      : await confirmarPresenca(evento.id, atletaAtual.id);
+
+    setConfirmandoEventoId(null);
+
+    if (!resultado.ok) {
+      setErroConfirmacao(
+        resultado.erro ?? "Não foi possível atualizar sua confirmação."
+      );
+      return;
+    }
+
+    setAvisoConfirmacao(
+      jaConfirmado
+        ? "Confirmação cancelada."
+        : "Presença confirmada. A coordenação verá seu nome na lista do evento."
+    );
+  };
 
   useEffect(() => {
     if (!pronto) return;
@@ -356,9 +406,26 @@ export default function PainelAtleta() {
             </h2>
           </div>
           <p className="max-w-sm text-sm text-ink/65">
-            Treinos e eventos ativos do projeto. Os encontros passados ficam
-            marcados como encerrados até a coordenação atualizar a agenda.
+            Treinos e eventos ativos do projeto. A confirmação avisa a
+            coordenação; a presença no dia continua sendo registrada na chamada.
           </p>
+        </div>
+
+        <div aria-live="polite" aria-atomic="true" className="mt-4 space-y-2">
+          {erroConfirmacao && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {erroConfirmacao}
+            </div>
+          )}
+          {avisoConfirmacao && (
+            <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              <Check size={16} className="mt-0.5 shrink-0" />
+              <span>{avisoConfirmacao}</span>
+            </div>
+          )}
         </div>
 
         {eventosAtivos.length ? (
@@ -391,11 +458,11 @@ export default function PainelAtleta() {
                     <span
                       className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
                         encerrado
-                          ? "border-ink/15 bg-ink/[0.04] text-ink/55"
+                          ? "border-ink/15 bg-ink/[0.04] text-ink/70"
                           : "border-emerald-200 bg-emerald-50 text-emerald-700"
                       }`}
                     >
-                      {encerrado ? "Encerrado" : "Confirmado"}
+                      {encerrado ? "Encerrado" : "Ativo"}
                     </span>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/60">
@@ -410,6 +477,39 @@ export default function PainelAtleta() {
                     <p className="mt-3 text-xs leading-relaxed text-ink/60">
                       {evento.descricao}
                     </p>
+                  )}
+
+                  {!encerrado && (
+                    <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-[11px] leading-relaxed text-ink/65">
+                        {estaConfirmado(evento.id)
+                          ? "Sua presença está pré-confirmada."
+                          : "Vai comparecer? Avise a coordenação com antecedência."}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void alternarConfirmacao(evento)}
+                        disabled={confirmandoEventoId === evento.id}
+                        aria-pressed={estaConfirmado(evento.id)}
+                        className={
+                          estaConfirmado(evento.id)
+                            ? "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink/70 transition hover:border-ink/35 disabled:cursor-wait disabled:opacity-60"
+                            : "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
+                        }
+                      >
+                        {confirmandoEventoId === evento.id ? (
+                          "Salvando..."
+                        ) : estaConfirmado(evento.id) ? (
+                          <>
+                            <X size={14} /> Cancelar confirmação
+                          </>
+                        ) : (
+                          <>
+                            <Check size={14} /> Vou comparecer
+                          </>
+                        )}
+                      </button>
+                    </div>
                   )}
                 </article>
               );

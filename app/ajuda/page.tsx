@@ -86,11 +86,12 @@ const faqs = [
         </p>
         <p>
           As datas e horários de cada treino ficam na{" "}
-          <Link href="/agenda" className={linkInline}>
-            Agenda
+          <Link href="/atletas" className={linkInline}>
+            área do atleta
           </Link>{" "}
           e são atualizados pela coordenação. Condições de mar ou chuva podem
-          alterar a programação; o aviso aparece na Agenda e no Instagram.
+          alterar a programação; o aviso aparece no painel do atleta e no
+          Instagram.
         </p>
       </>
     ),

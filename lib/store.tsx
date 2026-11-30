@@ -16,6 +16,7 @@ import { getSupabaseBrowserClient } from "./supabase/client";
 import {
   linhaAtletaParcial,
   mapearAtleta,
+  mapearConfirmacoes,
   mapearEvento,
   mapearNoticia,
   mapearPresencas,
@@ -69,6 +70,14 @@ type ContextoDados = {
   atualizarEvento: (id: string, dados: Partial<Evento>) => void;
   excluirEvento: (id: string) => void;
   registrarChamada: (eventoId: string, presencas: Record<string, Presenca>) => void;
+  confirmarPresenca: (
+    eventoId: string,
+    atletaId: string
+  ) => Promise<ResultadoOperacao>;
+  cancelarConfirmacao: (
+    eventoId: string,
+    atletaId: string
+  ) => Promise<ResultadoOperacao>;
 };
 
 const Contexto = createContext<ContextoDados | null>(null);
@@ -106,28 +115,40 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       // para que o RLS aplique o papel correto desde a primeira carga.
       await supabase.auth.getSession();
 
-      const [atletasRes, noticiasRes, eventosRes, presencasRes] =
-        await Promise.all([
-          supabase.from("atletas").select("*").order("criado_em", {
-            ascending: false,
-          }),
-          supabase.from("noticias").select("*").order("publicado_em", {
-            ascending: false,
-          }),
-          supabase.from("eventos").select("*").order("data", {
-            ascending: true,
-          }),
-          supabase.from("presencas").select("*"),
-        ]);
+      const [
+        atletasRes,
+        noticiasRes,
+        eventosRes,
+        presencasRes,
+        confirmacoesRes,
+      ] = await Promise.all([
+        supabase.from("atletas").select("*").order("criado_em", {
+          ascending: false,
+        }),
+        supabase.from("noticias").select("*").order("publicado_em", {
+          ascending: false,
+        }),
+        supabase.from("eventos").select("*").order("data", {
+          ascending: true,
+        }),
+        supabase.from("presencas").select("*"),
+        supabase.from("confirmacoes_evento").select("*"),
+      ]);
 
       logarErro("carregar atletas", atletasRes.error);
       logarErro("carregar notícias", noticiasRes.error);
       logarErro("carregar eventos", eventosRes.error);
       logarErro("carregar presenças", presencasRes.error);
+      logarErro("carregar confirmações", confirmacoesRes.error);
 
       const presencasPorEvento = presencasRes.error
         ? null
         : mapearPresencas((presencasRes.data ?? []) as unknown as Registro[]);
+      const confirmacoes = confirmacoesRes.error
+        ? null
+        : mapearConfirmacoes(
+            (confirmacoesRes.data ?? []) as unknown as Registro[]
+          );
 
       // Uma carga mais nova (ex.: após restaurar a sessão) tem prioridade.
       if (cargaId !== cargaAtualRef.current) return;
@@ -158,6 +179,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
               ? { ...evento, presencas }
               : { ...evento, presencas: undefined };
           }),
+          confirmacoes: confirmacoes ?? atual.confirmacoes,
         };
       });
     } catch (erro) {
@@ -511,6 +533,138 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     [carregar]
   );
 
+  const confirmarPresenca = useCallback<
+    ContextoDados["confirmarPresenca"]
+  >(async (eventoId, atletaId) => {
+    if (!eventoId || !atletaId) {
+      return { ok: false, erro: "Evento ou atleta não identificado." };
+    }
+
+    if (
+      dbRef.current.confirmacoes.some(
+        (confirmacao) =>
+          confirmacao.eventoId === eventoId &&
+          confirmacao.atletaId === atletaId
+      )
+    ) {
+      return { ok: true };
+    }
+
+    try {
+      const { data, error } = await getSupabaseBrowserClient()
+        .from("confirmacoes_evento")
+        .insert({ evento_id: eventoId, atleta_id: atletaId })
+        .select("evento_id, atleta_id, confirmado_em")
+        .single();
+
+      if (error) {
+        if (error.code === "23505") {
+          setDb((atual) =>
+            atual.confirmacoes.some(
+              (confirmacao) =>
+                confirmacao.eventoId === eventoId &&
+                confirmacao.atletaId === atletaId
+            )
+              ? atual
+              : {
+                  ...atual,
+                  confirmacoes: [
+                    ...atual.confirmacoes,
+                    {
+                      eventoId,
+                      atletaId,
+                      confirmadoEm: new Date().toISOString(),
+                    },
+                  ],
+                }
+          );
+          return { ok: true };
+        }
+
+        logarErro("confirmar presença", error);
+        return {
+          ok: false,
+          erro: "Não foi possível confirmar sua presença. Tente novamente.",
+        };
+      }
+
+      const confirmacao = mapearConfirmacoes([
+        data as unknown as Registro,
+      ])[0];
+
+      if (!confirmacao) {
+        return {
+          ok: false,
+          erro: "Não foi possível registrar a confirmação. Tente novamente.",
+        };
+      }
+
+      setDb((atual) =>
+        atual.confirmacoes.some(
+          (item) =>
+            item.eventoId === eventoId && item.atletaId === atletaId
+        )
+          ? atual
+          : { ...atual, confirmacoes: [...atual.confirmacoes, confirmacao] }
+      );
+      return { ok: true };
+    } catch (erro) {
+      console.error(
+        "[Supabase] confirmar presença:",
+        erro instanceof Error ? erro.message : erro
+      );
+      return {
+        ok: false,
+        erro: "Não foi possível conectar. Verifique sua internet e tente novamente.",
+      };
+    }
+  }, []);
+
+  const cancelarConfirmacao = useCallback<
+    ContextoDados["cancelarConfirmacao"]
+  >(async (eventoId, atletaId) => {
+    if (!eventoId || !atletaId) {
+      return { ok: false, erro: "Evento ou atleta não identificado." };
+    }
+
+    try {
+      const { error } = await getSupabaseBrowserClient()
+        .from("confirmacoes_evento")
+        .delete()
+        .eq("evento_id", eventoId)
+        .eq("atleta_id", atletaId);
+
+      if (error) {
+        logarErro("cancelar confirmação", error);
+        return {
+          ok: false,
+          erro: "Não foi possível cancelar a confirmação. Tente novamente.",
+        };
+      }
+
+      setDb((atual) => ({
+        ...atual,
+        confirmacoes: atual.confirmacoes.filter(
+          (confirmacao) =>
+            !(
+              confirmacao.eventoId === eventoId &&
+              confirmacao.atletaId === atletaId
+            )
+        ),
+      }));
+      return { ok: true };
+    } catch (erro) {
+      console.error(
+        "[Supabase] cancelar confirmação:",
+        erro instanceof Error ? erro.message : erro
+      );
+      return {
+        ok: false,
+        erro: "Não foi possível conectar. Verifique sua internet e tente novamente.",
+      };
+    }
+  }, []);
+
   const valor = useMemo(
     () => ({
       db,
@@ -527,6 +681,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       atualizarEvento,
       excluirEvento,
       registrarChamada,
+      confirmarPresenca,
+      cancelarConfirmacao,
     }),
     [
       db,
@@ -543,6 +699,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       atualizarEvento,
       excluirEvento,
       registrarChamada,
+      confirmarPresenca,
+      cancelarConfirmacao,
     ]
   );
 

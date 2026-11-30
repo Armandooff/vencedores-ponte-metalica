@@ -50,9 +50,9 @@ export default function QuemSomos() {
             <h2 className="mt-5 font-display text-[clamp(2.6rem,5vw,4.6rem)] uppercase leading-[0.92] text-ink">
               Nascemos na areia.
               <br />
-              Crescemos com a
+              Crescemos com 
               <br />
-              <span className="text-sun-600">comunidade.</span>
+              <span className="text-sun-600">comunhão.</span>
             </h2>
 
             <p className="mt-6 text-base leading-relaxed text-ink/70">

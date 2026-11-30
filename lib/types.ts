@@ -65,16 +65,16 @@ export type Evento = {
   presencas?: Record<string, Presenca>;
 };
 
-/** Campos de evento seguros para exibição pública (sem presenças/atletas). */
-export type EventoPublico = Pick<
-  Evento,
-  "id" | "titulo" | "descricao" | "data" | "hora" | "local"
-> & {
-  categorias: CategoriaAtleta[];
+/** Pré-confirmação de presença (RSVP), separada da chamada em presencas. */
+export type ConfirmacaoEvento = {
+  eventoId: string;
+  atletaId: string;
+  confirmadoEm: string;
 };
 
 export type BancoDados = {
   atletas: Atleta[];
   noticias: Noticia[];
   eventos: Evento[];
+  confirmacoes: ConfirmacaoEvento[];
 };

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import ChamadaEvento from "./ChamadaEvento";
+import ConfirmacoesEvento from "./ConfirmacoesEvento";
 import ModalEvento from "./ModalEvento";
 import { useDados } from "@/lib/store";
 import { formatarData, hojeISO, proximoSabadoISO } from "@/lib/format";
@@ -26,6 +27,7 @@ export default function GerenciarAgenda() {
   const [tituloInicial, setTituloInicial] = useState<string | undefined>();
   const [editando, setEditando] = useState<Evento | null>(null);
   const [chamada, setChamada] = useState<Evento | null>(null);
+  const [confirmacoes, setConfirmacoes] = useState<Evento | null>(null);
   const [excluir, setExcluir] = useState<Evento | null>(null);
 
   const hoje = hojeISO();
@@ -119,6 +121,9 @@ export default function GerenciarAgenda() {
             (presenca) => presenca === "presente"
           ).length;
           const chamadaFeita = Boolean(evento.presencas);
+          const confirmados = db.confirmacoes.filter(
+            (confirmacao) => confirmacao.eventoId === evento.id
+          ).length;
           const categorias = evento.categorias ?? [];
           const labelsCategorias = categorias.map(
             (categoria) => rotuloCategoriaAtleta[categoria]
@@ -135,7 +140,9 @@ export default function GerenciarAgenda() {
             <div
               key={evento.id}
               className={`card-light flex flex-col gap-4 p-4 sm:flex-row sm:items-center ${
-                passado || !evento.ativo ? "opacity-60" : ""
+                passado || !evento.ativo
+                  ? "border-ink/5 bg-white/70"
+                  : ""
               }`}
             >
               <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-ink text-white">
@@ -158,8 +165,17 @@ export default function GerenciarAgenda() {
                       ? `Chamada · ${presentes} presente${presentes === 1 ? "" : "s"}`
                       : "Chamada pendente"}
                   </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                      confirmados
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-ink/10 text-ink/80"
+                    }`}
+                  >
+                    {confirmados} confirmado{confirmados === 1 ? "" : "s"}
+                  </span>
                   {passado && (
-                    <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-ink/60">
+                    <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-ink/80">
                       Encerrado
                     </span>
                   )}
@@ -193,6 +209,14 @@ export default function GerenciarAgenda() {
               </div>
 
               <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmacoes(evento)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition hover:border-sun hover:text-sun-700"
+                  title="Ver confirmações de presença"
+                >
+                  <Users size={13} /> Confirmações
+                </button>
                 <button
                   type="button"
                   onClick={() => setChamada(evento)}
@@ -271,6 +295,12 @@ export default function GerenciarAgenda() {
       )}
       {chamada && (
         <ChamadaEvento evento={chamada} onClose={() => setChamada(null)} />
+      )}
+      {confirmacoes && (
+        <ConfirmacoesEvento
+          evento={confirmacoes}
+          onClose={() => setConfirmacoes(null)}
+        />
       )}
 
       <Modal

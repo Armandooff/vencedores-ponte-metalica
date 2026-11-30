@@ -78,6 +78,7 @@ app/
   api/
     cadastro/route.ts
     admin/atletas/route.ts
+    admin/upload-noticia/route.ts
 components/
   site/           Header, Footer
   landing/        Seções da landing
@@ -112,7 +113,8 @@ O banco é Postgres gerenciado no Supabase, com:
 - `noticias` — notícias publicadas e rascunhos
 - `eventos` — agenda e categorias elegíveis
 - `presencas` — chamada por evento
-- bucket `atletas` — fotos de perfil
+- `confirmacoes_evento` — pré-confirmação de presença (RSVP), separada da chamada
+- buckets `atletas` (fotos de perfil) e `noticias` (capas enviadas pelo admin)
 
 O schema aplica RLS: o atleta vê apenas o próprio cadastro/presenças; o admin gerencia tudo; notícias publicadas são públicas; eventos ativos são filtrados pela categoria do atleta.
 
@@ -123,9 +125,11 @@ node scripts/migrate.mjs
 npx tsx scripts/seed.ts
 ```
 
-O `migrate.mjs` aplica `supabase/schema.sql` usando `SUPABASE_DB_URL` via pooler. O `seed.ts` cria os usuários Auth, perfis, atletas, notícias e eventos de demonstração via service role.
+O `migrate.mjs` aplica `supabase/schema.sql` usando `SUPABASE_DB_URL` via pooler. O `seed.ts` cria o usuário Auth do admin, perfis, notícias e eventos de demonstração via service role.
 
-O seed atual contém 12 atletas, 6 notícias e 4 eventos. O banco não é mais localStorage: os dados são compartilhados entre navegadores e entre os dois sistemas.
+O seed atual não cria atletas e mantém apenas o rascunho `not-006` como notícia. O banco não é mais localStorage: os dados são compartilhados entre navegadores e entre os dois sistemas.
+
+A agenda pública e a newsletter foram removidas do produto. A agenda do projeto continua no admin e no painel do atleta; a pré-confirmação de presença não substitui a chamada.
 
 ### Variáveis de ambiente
 
@@ -184,7 +188,7 @@ npx --yes qrcode "SUA_CHAVE_PIX" -o public/img/pix-qr.png -w 512
 - Lighthouse/axe nas telas públicas e administrativas
 - Testes manuais de login, cadastro, CRUD, chamada, eventos por categoria, doações e responsividade mobile
 
-A última verificação local passou com 19 páginas estáticas, API routes dinâmicas, modos `site` e `admin` validados e login real do admin no Supabase.
+A última verificação local passou com 24 rotas geradas, API routes dinâmicas, modos `site` e `admin` validados e login real do admin no Supabase.
 
 ## Imagens
 

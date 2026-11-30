@@ -5,7 +5,7 @@ const destaques = [
   {
     titulo: "Pódios",
     texto:
-      "Atletas do projeto representando Iracema em competições e vivendo a experiência de competir.",
+      "Atletas do projeto representando os Vencedores em competições e vivendo a experiência de competir.",
     imagem: "/img/podio-conquistas.jpg",
     alt: "Três atletas do projeto no pódio com troféus e pranchas de bodyboard",
   },
@@ -82,7 +82,7 @@ export default function Conquistas() {
           <div className="mt-10 border-t border-white/10 pt-7">
             <p className="max-w-2xl font-display text-2xl uppercase leading-tight text-white/85 sm:text-3xl">
               “A gente não forma só atletas.
-              <span className="text-sun"> Forma gente que sabe levantar.”</span>
+              <span className="text-sun"> Forma pessoas que sabem levantar.”</span>
             </p>
           </div>
         </Reveal>

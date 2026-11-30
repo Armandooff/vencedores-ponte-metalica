@@ -102,20 +102,20 @@ create table if not exists public.presencas (
 
 create index if not exists presencas_atleta_idx on public.presencas (atleta_id);
 
--- ============================================================
--- Newsletter
--- ============================================================
-
--- Lista de novidades futuras. A leitura e a escrita ficam restritas ao
--- servidor (service role); nenhuma política é criada para anon/authenticated.
-create table if not exists public.newsletter_inscritos (
-  id uuid primary key default gen_random_uuid(),
-  email text not null unique,
-  consentimento boolean not null default false,
-  criado_em timestamptz not null default now()
+-- Pré-confirmação de presença (RSVP), separada da chamada real em presencas.
+create table if not exists public.confirmacoes_evento (
+  evento_id text not null references public.eventos(id) on delete cascade,
+  atleta_id text not null references public.atletas(id) on delete cascade,
+  confirmado_em timestamptz not null default now(),
+  primary key (evento_id, atleta_id)
 );
 
-alter table public.newsletter_inscritos enable row level security;
+create index if not exists confirmacoes_evento_atleta_idx
+on public.confirmacoes_evento (atleta_id);
+
+-- A newsletter foi removida do produto. O drop mantém a migração idempotente
+-- em bancos que ainda tenham a tabela antiga.
+drop table if exists public.newsletter_inscritos;
 
 -- ============================================================
 -- Helpers e triggers
@@ -213,6 +213,7 @@ alter table public.atletas enable row level security;
 alter table public.noticias enable row level security;
 alter table public.eventos enable row level security;
 alter table public.presencas enable row level security;
+alter table public.confirmacoes_evento enable row level security;
 
 -- profiles
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
@@ -327,6 +328,49 @@ to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
+-- confirmacoes_evento: o atleta gerencia apenas a própria confirmação;
+-- o admin lê e remove confirmações de todos os atletas.
+drop policy if exists "confirmacoes_evento_select_own_or_admin"
+on public.confirmacoes_evento;
+create policy "confirmacoes_evento_select_own_or_admin"
+on public.confirmacoes_evento for select
+to authenticated
+using (
+  public.is_admin()
+  or exists (
+    select 1 from public.atletas a
+    where a.id = confirmacoes_evento.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
+drop policy if exists "confirmacoes_evento_insert_own"
+on public.confirmacoes_evento;
+create policy "confirmacoes_evento_insert_own"
+on public.confirmacoes_evento for insert
+to authenticated
+with check (
+  exists (
+    select 1 from public.atletas a
+    where a.id = confirmacoes_evento.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
+drop policy if exists "confirmacoes_evento_delete_own_or_admin"
+on public.confirmacoes_evento;
+create policy "confirmacoes_evento_delete_own_or_admin"
+on public.confirmacoes_evento for delete
+to authenticated
+using (
+  public.is_admin()
+  or exists (
+    select 1 from public.atletas a
+    where a.id = confirmacoes_evento.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
 -- ============================================================
 -- Storage para fotos de atletas
 -- ============================================================
@@ -370,3 +414,19 @@ using (
   bucket_id = 'atletas'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+-- ============================================================
+-- Storage para imagens de notícias
+-- ============================================================
+-- Leitura pública. Escrita somente via service role na rota
+-- /api/admin/upload-noticia; por isso não há policy de insert/update.
+
+insert into storage.buckets (id, name, public)
+values ('noticias', 'noticias', true)
+on conflict (id) do update set public = excluded.public;
+
+drop policy if exists "noticias_photos_public_read" on storage.objects;
+create policy "noticias_photos_public_read"
+on storage.objects for select
+to anon, authenticated
+using (bucket_id = 'noticias');

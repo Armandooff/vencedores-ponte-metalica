@@ -13,7 +13,7 @@ const WHATSAPP_URL =
   "https://wa.me/5585999990000?text=Ol%C3%A1!%20Quero%20falar%20com%20o%20Vencedores%20da%20Ponte%20Met%C3%A1lica.";
 const INSTAGRAM_URL = "https://www.instagram.com/vencedorespontemetalica/";
 const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Praia+de+Iracema+Fortaleza";
+  "https://maps.app.goo.gl/RRtZ7uRfFQc5LXxc7";
 
 const canais = [
   {

@@ -110,5 +110,5 @@ export function migrarBanco(dados: unknown): BancoDados {
         .filter((evento): evento is Evento => evento !== null)
     : [];
 
-  return { atletas, noticias, eventos };
+  return { atletas, noticias, eventos, confirmacoes: [] };
 }

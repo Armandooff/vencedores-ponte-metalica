@@ -2,6 +2,7 @@ import { categoriaValida } from "@/lib/categorias";
 import type {
   Atleta,
   CategoriaNoticia,
+  ConfirmacaoEvento,
   Evento,
   Noticia,
   Presenca,
@@ -136,6 +137,20 @@ export function mapearPresencas(registros: Registro[]) {
   }
 
   return porEvento;
+}
+
+/** Converte as linhas de public.confirmacoes_evento para o formato da UI. */
+export function mapearConfirmacoes(registros: Registro[]): ConfirmacaoEvento[] {
+  return registros
+    .map((registro) => ({
+      eventoId: texto(registro.evento_id),
+      atletaId: texto(registro.atleta_id),
+      confirmadoEm: texto(registro.confirmado_em),
+    }))
+    .filter(
+      (confirmacao) =>
+        Boolean(confirmacao.eventoId) && Boolean(confirmacao.atletaId)
+    );
 }
 
 /** Linha completa para insert em public.atletas. */

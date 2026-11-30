@@ -246,10 +246,18 @@ export default function GerenciarNoticias() {
             <div className="p-14 text-center">
               <Newspaper size={30} className="mx-auto text-ink/20" />
               <p className="mt-3 font-display text-xl uppercase text-ink/60">
-                Nenhuma notícia por aqui
+                {aba === "publicadas"
+                  ? "Nenhuma notícia publicada"
+                  : aba === "rascunhos"
+                    ? "Nenhum rascunho"
+                    : "Nenhuma notícia por aqui"}
               </p>
               <p className="mt-1 text-sm text-ink/60">
-                Crie a primeira publicação para a comunidade.
+                {aba === "publicadas"
+                  ? "Publique uma notícia para ela aparecer no site."
+                  : aba === "rascunhos"
+                    ? "As notícias salvas sem publicar aparecem aqui."
+                    : "Crie a primeira publicação para a comunidade."}
               </p>
             </div>
           )}

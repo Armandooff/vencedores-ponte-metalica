@@ -1,12 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { useDados } from "@/lib/store";
 import type { CategoriaNoticia, Noticia } from "@/lib/types";
 import { hojeISO } from "@/lib/format";
-import { Image as ImageIcon, X } from "@/components/ui/Icons";
+import {
+  Image as ImageIcon,
+  Trash,
+  X,
+} from "@/components/ui/Icons";
 
 const categorias: CategoriaNoticia[] = [
   "Aviso",
@@ -16,20 +20,8 @@ const categorias: CategoriaNoticia[] = [
   "Notícia",
 ];
 
-const imagens = [
-  { src: "/img/hero.jpg", label: "Ponte dos Ingleses ao anoitecer" },
-  { src: "/img/ponte.jpg", label: "Ponte dos Ingleses de dia" },
-  { src: "/img/podio-treino.jpg", label: "Pódio do projeto" },
-  { src: "/img/podio-conquistas.jpg", label: "Pódio do circuito" },
-  { src: "/img/vencedores.jpg", label: "Atleta celebrando a vitória" },
-  { src: "/img/treino-onda.jpg", label: "Bodyboard na onda" },
-  { src: "/img/galeria-competicao.jpg", label: "Celebração da equipe" },
-  { src: "/img/noticia-podio.jpg", label: "Pódio feminino" },
-  { src: "/img/noticia-trofeu.jpg", label: "Troféu do circuito" },
-  { src: "/img/noticia-equipamentos.jpg", label: "Equipamento do projeto" },
-  { src: "/img/comunidade.jpg", label: "Comunidade do projeto" },
-  { src: "/img/iracema.jpg", label: "Projeto sob a Ponte dos Ingleses" },
-];
+const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024;
+const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"];
 
 type FormNoticia = {
   titulo: string;
@@ -56,7 +48,7 @@ export default function ModalNoticia({
     resumo: noticia?.resumo ?? "",
     conteudo: noticia?.conteudo ?? "",
     categoria: noticia?.categoria ?? "Notícia",
-    imagem: noticia?.imagem ?? "/img/hero.jpg",
+    imagem: noticia?.imagem ?? "",
     autor: noticia?.autor ?? "Equipe Vencedores",
     publicada: noticia?.publicada ?? true,
     destaque: noticia?.destaque ?? false,
@@ -64,6 +56,9 @@ export default function ModalNoticia({
       noticia?.publicadoEm ?? hojeISO(),
   });
   const [erro, setErro] = useState<string | null>(null);
+  const [erroImagem, setErroImagem] = useState<string | null>(null);
+  const [enviandoImagem, setEnviandoImagem] = useState(false);
+  const inputImagemRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!noticia) return;
@@ -85,8 +80,74 @@ export default function ModalNoticia({
     valor: FormNoticia[K]
   ) => setForm((atual) => ({ ...atual, [campo]: valor }));
 
+  const enviarImagem = async (
+    evento: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const arquivo = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!arquivo) return;
+
+    setErroImagem(null);
+
+    if (!TIPOS_IMAGEM.includes(arquivo.type)) {
+      setErroImagem("Envie uma imagem JPEG, PNG ou WebP.");
+      return;
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+      setErroImagem("A imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    setEnviandoImagem(true);
+
+    try {
+      const dados = new FormData();
+      dados.append("imagem", arquivo);
+
+      const resposta = await fetch("/api/admin/upload-noticia", {
+        method: "POST",
+        body: dados,
+      });
+      const corpo = (await resposta.json().catch(() => ({}))) as {
+        url?: string;
+        erro?: string;
+      };
+
+      if (!resposta.ok || typeof corpo.url !== "string") {
+        setErroImagem(
+          corpo.erro ?? "Não foi possível enviar a imagem. Tente novamente."
+        );
+        return;
+      }
+
+      definir("imagem", corpo.url);
+    } catch {
+      setErroImagem(
+        "Não foi possível conectar. Verifique sua internet e tente novamente."
+      );
+    } finally {
+      setEnviandoImagem(false);
+    }
+  };
+
+  const removerImagem = () => {
+    if (enviandoImagem) return;
+    definir("imagem", "");
+    setErroImagem(null);
+    if (inputImagemRef.current) inputImagemRef.current.value = "";
+  };
+
   const salvar = () => {
     setErro(null);
+    if (enviandoImagem) {
+      setErro("Aguarde o envio da imagem terminar.");
+      return;
+    }
+    if (!form.imagem.trim()) {
+      setErro("Envie uma imagem de capa para a notícia.");
+      return;
+    }
     if (form.titulo.trim().length < 5) {
       setErro("Informe um título com pelo menos 5 caracteres.");
       return;
@@ -164,17 +225,20 @@ export default function ModalNoticia({
 
         <div>
           <span className="field-label">Imagem de capa</span>
-          <select
-            value={form.imagem}
-            onChange={(e) => definir("imagem", e.target.value)}
-            className="input"
-          >
-            {imagens.map((imagem) => (
-              <option key={imagem.src} value={imagem.src}>
-                {imagem.label}
-              </option>
-            ))}
-          </select>
+          <input
+            ref={inputImagemRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => void enviarImagem(e)}
+            disabled={enviandoImagem}
+            aria-describedby="imagem-ajuda imagem-status"
+            className="block w-full cursor-pointer text-xs text-ink/65 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2.5 file:text-[10px] file:font-bold file:uppercase file:tracking-wider file:text-white hover:file:bg-ink-700 disabled:cursor-wait disabled:opacity-60"
+          />
+          <p id="imagem-ajuda" className="mt-2 text-[11px] leading-relaxed text-ink/60">
+            JPEG, PNG ou WebP, até 5 MB. A imagem é enviada para o Storage do
+            Supabase.
+          </p>
+
           <div className="relative mt-3 aspect-[16/7] overflow-hidden rounded-xl border border-ink/10 bg-ink/5">
             {form.imagem ? (
               <Image
@@ -185,9 +249,50 @@ export default function ModalNoticia({
                 className="object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-ink/30">
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-ink/30">
                 <ImageIcon size={24} />
+                <span className="text-[10px] font-bold uppercase tracking-wider">
+                  Nenhuma imagem enviada
+                </span>
               </div>
+            )}
+            {enviandoImagem && (
+              <div className="absolute inset-0 flex items-center justify-center bg-ink/70 text-xs font-bold uppercase tracking-wider text-white">
+                Enviando imagem...
+              </div>
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => inputImagemRef.current?.click()}
+              disabled={enviandoImagem}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink/65 transition hover:border-ink/35 disabled:cursor-wait disabled:opacity-60"
+            >
+              <ImageIcon size={14} />
+              {form.imagem ? "Trocar imagem" : "Escolher imagem"}
+            </button>
+            {form.imagem && (
+              <button
+                type="button"
+                onClick={removerImagem}
+                disabled={enviandoImagem}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink/60 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Trash size={14} /> Remover imagem
+              </button>
+            )}
+          </div>
+
+          <div id="imagem-status" aria-live="polite" className="mt-2">
+            {erroImagem && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              >
+                {erroImagem}
+              </p>
             )}
           </div>
         </div>
