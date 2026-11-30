@@ -16,12 +16,7 @@ export function SectionHeader({
 }) {
   return (
     <View style={[styles.linha, style]}>
-      <View style={styles.esquerda}>
-        <View style={styles.marca} />
-        <Text style={styles.titulo} accessibilityRole="header">
-          {titulo}
-        </Text>
-      </View>
+      <Text style={styles.titulo}>{titulo}</Text>
       {acaoLabel && onAcao ? (
         <Pressable
           onPress={onAcao}
@@ -31,7 +26,7 @@ export function SectionHeader({
           style={({ pressed }) => [styles.acao, pressed && styles.acaoPressionada]}
         >
           <Text style={styles.acaoTexto}>{acaoLabel}</Text>
-          <Feather name="arrow-right" size={14} color={colors.sun700} />
+          <Feather name="chevron-right" size={15} color={colors.sun700} />
         </Pressable>
       ) : null}
     </View>
@@ -41,36 +36,23 @@ export function SectionHeader({
 const styles = StyleSheet.create({
   linha: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    marginBottom: 14,
-  },
-  esquerda: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  marca: {
-    width: 4,
-    height: 22,
-    borderRadius: 2,
-    backgroundColor: colors.sun,
+    marginBottom: 10,
   },
   titulo: {
     flex: 1,
-    fontFamily: fonts.display,
-    fontSize: 24,
-    lineHeight: 29,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    lineHeight: 22,
     color: colors.ink,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
+    letterSpacing: -0.15,
   },
   acao: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 2,
     minHeight: 44,
     paddingLeft: 8,
   },
@@ -78,10 +60,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   acaoTexto: {
-    fontFamily: fonts.bold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
+    fontFamily: fonts.semibold,
+    fontSize: 12,
     color: colors.sun700,
   },
 });

@@ -23,7 +23,7 @@ import { mensagemErroDados } from "@/lib/errors";
 import { formatarTelefoneParcial } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import type { Atleta } from "@/lib/types";
-import { colors, fonts, layout, radius } from "@/theme";
+import { colors, fonts, layout } from "@/theme";
 
 export default function EditarPerfil() {
   const { atleta, estado } = useAuth();
@@ -68,11 +68,11 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
 
     const digitos = telefone.replace(/\D/g, "");
     if (digitos.length < 10) {
-      setErro("Informe um telefone com DDD, por exemplo (85) 90000-0000.");
+      setErro("Informe um telefone com DDD.");
       return;
     }
     if (historia.length > 600) {
-      setErro("Sua história pode ter no máximo 600 caracteres.");
+      setErro("A história pode ter até 600 caracteres.");
       return;
     }
 
@@ -90,7 +90,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
       console.error("[Supabase] atualizar perfil:", error.message);
       setErro(
         error.message.toLowerCase().includes("não autenticado")
-          ? "Sua sessão expirou. Saia e entre novamente para atualizar o perfil."
+          ? "Sua sessão expirou. Entre novamente para atualizar o perfil."
           : mensagemErroDados(error),
       );
       setSalvando(false);
@@ -108,7 +108,12 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
 
   return (
     <View style={styles.tela}>
-      <View style={[styles.barra, { paddingTop: insets.top + 8 }]}>
+      <View
+        style={[
+          styles.barra,
+          { paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 },
+        ]}
+      >
         <View style={styles.barraConteudo}>
           <Pressable
             onPress={voltar}
@@ -136,7 +141,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingBottom: insets.bottom + 34 },
+            { paddingBottom: insets.bottom + 28 },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -146,25 +151,17 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
               <Avatar
                 nome={atleta.nomeCompleto}
                 foto={atleta.foto}
-                size={66}
-                borda
+                size={44}
               />
               <View style={styles.identidadeTexto}>
                 <Text style={styles.nome}>{atleta.nomeCompleto}</Text>
                 <Text style={styles.categoria}>
                   {rotuloCategoriaOuPendente(atleta.categoria)}
                 </Text>
-                <Text style={styles.email}>{atleta.email}</Text>
               </View>
             </View>
 
             <Card style={styles.formCard}>
-              <Text style={styles.formTitulo}>Contato e história</Text>
-              <Text style={styles.formDescricao}>
-                Você pode atualizar seu telefone e contar um pouco da sua
-                trajetória. A foto atual será mantida.
-              </Text>
-
               <CampoTexto
                 label="Telefone / WhatsApp"
                 valor={formatarTelefoneParcial(telefone)}
@@ -183,12 +180,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
                 accessibilityHint="Informe DDD e número."
               />
 
-              <View style={styles.historiaCampo}>
-                <View style={styles.contadorLinha}>
-                  <Text style={styles.contador}>
-                    {historia.length}/600
-                  </Text>
-                </View>
+              <View style={styles.campoHistoria}>
                 <CampoTexto
                   label="Minha história"
                   valor={historia}
@@ -197,19 +189,19 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
                     if (erro) setErro(null);
                     if (sucesso) setSucesso(false);
                   }}
-                  placeholder="Conte como o bodyboard entrou na sua vida, o que você aprendeu no projeto e quais são seus sonhos..."
+                  placeholder="Escreva um pouco sobre você."
                   icone="edit-3"
                   multiline
                   maxLength={600}
                   editable={!salvando}
                 />
+                <Text style={styles.contador}>{historia.length}/600</Text>
               </View>
 
               <View style={styles.fotoNota}>
-                <Feather name="camera" size={15} color={colors.sun700} />
+                <Feather name="camera" size={14} color={colors.inkSoft} />
                 <Text style={styles.fotoNotaTexto}>
-                  A foto de perfil não é alterada por aqui. Se precisar trocar,
-                  fale com a coordenação.
+                  A foto de perfil é atualizada pela coordenação.
                 </Text>
               </View>
 
@@ -218,7 +210,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
               ) : null}
               {sucesso ? (
                 <AvisoInline tone="success">
-                  Perfil atualizado. Voltando para a sua página...
+                  Perfil atualizado.
                 </AvisoInline>
               ) : null}
 
@@ -232,7 +224,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
                   fullWidth
                   accessibilityLabel="Salvar alterações do perfil"
                 >
-                  Salvar alterações
+                  Salvar
                 </Botao>
                 <Botao
                   variant="ghost"
@@ -246,8 +238,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
               </View>
 
               <Text style={styles.nota}>
-                Nome, e-mail, CPF, data de nascimento, categoria e responsáveis
-                continuam sendo atualizados pela coordenação.
+                Nome, e-mail e categoria são atualizados pela coordenação.
               </Text>
             </Card>
           </View>
@@ -286,19 +277,14 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.inkLine,
   },
   pressionado: {
     opacity: 0.65,
   },
   barraTitulo: {
     fontFamily: fonts.semibold,
-    fontSize: 12,
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
-    color: colors.inkMuted,
+    fontSize: 16,
+    color: colors.ink,
   },
   barraEspaco: {
     width: 44,
@@ -312,96 +298,65 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: "center",
     paddingHorizontal: layout.padding,
-    paddingTop: 20,
-    gap: 18,
+    paddingTop: 16,
+    gap: 16,
   },
   identidade: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    backgroundColor: colors.ink,
-    borderRadius: radius.lg,
-    padding: 18,
+    gap: 11,
+    paddingHorizontal: 2,
   },
   identidadeTexto: {
     flex: 1,
-    gap: 2,
+    gap: 1,
   },
   nome: {
-    fontFamily: fonts.display,
-    fontSize: 21,
-    lineHeight: 24,
-    textTransform: "uppercase",
-    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.ink,
   },
   categoria: {
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    color: colors.sun,
-  },
-  email: {
     fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.whiteMuted,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.inkMuted,
   },
   formCard: {
     gap: 16,
-    padding: 20,
+    padding: 16,
   },
-  formTitulo: {
-    fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 30,
-    textTransform: "uppercase",
-    color: colors.ink,
-  },
-  formDescricao: {
-    marginTop: -8,
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.inkMuted,
-  },
-  historiaCampo: {
-    position: "relative",
-  },
-  contadorLinha: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    zIndex: 1,
+  campoHistoria: {
+    gap: 2,
   },
   contador: {
-    fontFamily: fonts.medium,
-    fontSize: 10,
-    color: colors.inkSoft,
+    alignSelf: "flex-end",
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    color: colors.inkMuted,
   },
   fotoNota: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    borderRadius: radius.md,
-    backgroundColor: "rgba(255,107,24,0.09)",
-    padding: 12,
+    alignItems: "center",
+    gap: 6,
   },
   fotoNotaTexto: {
     flex: 1,
     fontFamily: fonts.regular,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 17,
     color: colors.inkMuted,
   },
   acoes: {
-    gap: 10,
+    gap: 8,
     marginTop: 2,
   },
   nota: {
     fontFamily: fonts.regular,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 16,
-    color: colors.inkSoft,
+    color: colors.inkMuted,
     textAlign: "center",
   },
 });

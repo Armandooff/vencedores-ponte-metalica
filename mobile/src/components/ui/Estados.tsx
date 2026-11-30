@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius } from "@/theme";
 import { Botao } from "./Botao";
 import { Card } from "./Card";
+import { Logo } from "./Logo";
 
 export function LoadingState({
   mensagem = "Carregando...",
@@ -19,14 +20,14 @@ export function LoadingState({
       accessibilityRole="progressbar"
       accessibilityLabel={mensagem}
     >
-      <ActivityIndicator size="large" color={colors.sun} />
+      <ActivityIndicator size="small" color={colors.sun700} />
       <Text style={styles.carregando}>{mensagem}</Text>
     </View>
   );
 }
 
 export function ErrorState({
-  titulo = "Algo saiu do mar",
+  titulo = "Não foi possível carregar",
   mensagem,
   onRetry,
 }: {
@@ -134,12 +135,10 @@ export function AvisoInline({
   );
 }
 
-export function BrandLoading({ mensagem = "Abrindo o mar..." }: { mensagem?: string }) {
+export function BrandLoading({ mensagem = "Carregando..." }: { mensagem?: string }) {
   return (
     <View style={styles.marcaFundo}>
-      <View style={styles.marcaGlow} />
-      <Text style={styles.marcaTitulo}>Vencedores</Text>
-      <Text style={styles.marcaSubtitulo}>da Ponte Metálica</Text>
+      <Logo variant="light" size="md" />
       <ActivityIndicator
         size="small"
         color={colors.sun}
@@ -152,13 +151,13 @@ export function BrandLoading({ mensagem = "Abrindo o mar..." }: { mensagem?: str
 
 const styles = StyleSheet.create({
   centro: {
-    paddingVertical: 56,
+    paddingVertical: 40,
     alignItems: "center",
     justifyContent: "center",
-    gap: 14,
+    gap: 10,
   },
   centroCompacto: {
-    paddingVertical: 28,
+    paddingVertical: 20,
   },
   carregando: {
     fontFamily: fonts.medium,
@@ -167,46 +166,43 @@ const styles = StyleSheet.create({
   },
   estadoCard: {
     alignItems: "center",
-    paddingVertical: 30,
-    paddingHorizontal: 22,
-    gap: 8,
+    paddingVertical: 22,
+    paddingHorizontal: 18,
+    gap: 6,
   },
   iconeErro: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: colors.dangerBg,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 2,
   },
   iconeVazio: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: "rgba(255,107,24,0.12)",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "rgba(255,107,24,0.11)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 2,
   },
   estadoTitulo: {
-    fontFamily: fonts.display,
-    fontSize: 23,
-    lineHeight: 27,
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    lineHeight: 22,
     color: colors.ink,
-    textTransform: "uppercase",
     textAlign: "center",
   },
   estadoTexto: {
     fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.inkMuted,
     textAlign: "center",
-    maxWidth: 360,
+    maxWidth: 340,
   },
   estadoBotao: {
-    marginTop: 10,
+    marginTop: 8,
   },
   aviso: {
     flexDirection: "row",
@@ -230,30 +226,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  marcaGlow: {
-    position: "absolute",
-    width: 380,
-    height: 380,
-    borderRadius: 190,
-    backgroundColor: "rgba(255,107,24,0.16)",
-  },
-  marcaTitulo: {
-    fontFamily: fonts.display,
-    fontSize: 46,
-    lineHeight: 50,
-    color: colors.white,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  marcaSubtitulo: {
-    fontFamily: fonts.bold,
-    fontSize: 9,
-    letterSpacing: 3.4,
-    color: colors.whiteMuted,
-    textTransform: "uppercase",
-  },
   marcaSpinner: {
-    marginTop: 28,
+    marginTop: 22,
   },
   marcaMensagem: {
     marginTop: 10,

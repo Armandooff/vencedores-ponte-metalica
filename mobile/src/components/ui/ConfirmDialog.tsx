@@ -6,7 +6,7 @@ import {
   View,
 } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts } from "@/theme";
 import { Botao } from "./Botao";
 
 export function ConfirmDialog({
@@ -90,38 +90,38 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 380,
     backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    padding: 24,
-    gap: 10,
+    borderRadius: 16,
+    padding: 20,
+    gap: 8,
     shadowColor: colors.ink,
-    shadowOpacity: 0.3,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 12,
+    shadowOpacity: 0.22,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 10,
   },
   titulo: {
-    fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 30,
-    textTransform: "uppercase",
+    fontFamily: fonts.semibold,
+    fontSize: 18,
+    lineHeight: 24,
+    letterSpacing: -0.2,
     color: colors.ink,
   },
   mensagem: {
     fontFamily: fonts.regular,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 20,
     color: colors.inkMuted,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   acoes: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    gap: 10,
+    gap: 8,
     flexWrap: "wrap",
   },
   botao: {
-    minWidth: 120,
+    minWidth: 108,
   },
 });

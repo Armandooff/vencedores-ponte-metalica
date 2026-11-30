@@ -1,5 +1,6 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -60,7 +61,11 @@ export function Screen({
         <View
           style={[
             styles.limitador,
-            { paddingTop: insets.top + 14, paddingBottom: 36 + insets.bottom },
+            {
+              paddingTop:
+                Platform.OS === "web" ? 22 : insets.top + 10,
+              paddingBottom: 28 + insets.bottom,
+            },
             base,
           ]}
         >

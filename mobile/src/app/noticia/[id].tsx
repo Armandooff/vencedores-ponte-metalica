@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,14 +13,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Badge, tomDaCategoriaNoticia } from "@/components/ui/Badge";
-import { Botao } from "@/components/ui/Botao";
 import { BrandLoading, ErrorState, LoadingState } from "@/components/ui/Estados";
 import { useAuth } from "@/lib/auth";
 import { useDados } from "@/lib/data";
 import { formatarData } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
 import type { Noticia } from "@/lib/types";
-import { colors, fonts, layout, radius } from "@/theme";
+import { colors, fonts, layout } from "@/theme";
 
 export default function NoticiaDetalhe() {
   const { atleta, estado } = useAuth();
@@ -57,12 +57,12 @@ export default function NoticiaDetalhe() {
         setErro(
           encontrada
             ? null
-            : "Esta notícia não está mais disponível ou ainda não foi publicada.",
+            : "Esta notícia não está mais disponível.",
         );
       })
       .catch(() => {
         if (!ativo) return;
-        setErro("Não foi possível carregar a notícia. Tente novamente.");
+        setErro("Não foi possível carregar a notícia.");
       })
       .finally(() => {
         if (ativo) setBuscando(false);
@@ -93,7 +93,12 @@ export default function NoticiaDetalhe() {
 
   return (
     <View style={styles.tela}>
-      <View style={[styles.barra, { paddingTop: insets.top + 8 }]}>
+      <View
+        style={[
+          styles.barra,
+          { paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 },
+        ]}
+      >
         <View style={styles.barraConteudo}>
           <Pressable
             onPress={voltar}
@@ -107,9 +112,7 @@ export default function NoticiaDetalhe() {
           >
             <Feather name="arrow-left" size={20} color={colors.ink} />
           </Pressable>
-          <Text style={styles.barraTitulo} accessibilityRole="header">
-            Notícia
-          </Text>
+          <Text style={styles.barraTitulo}>Notícia</Text>
           <View style={styles.barraEspaco} />
         </View>
       </View>
@@ -117,21 +120,18 @@ export default function NoticiaDetalhe() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
-          { paddingBottom: insets.bottom + 40 },
+          { paddingBottom: insets.bottom + 32 },
         ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.conteudo}>
           {buscando ? (
-            <LoadingState mensagem="Abrindo a notícia..." />
+            <LoadingState mensagem="Carregando notícia..." />
           ) : erro || !noticia ? (
             <ErrorState
               titulo="Notícia indisponível"
               mensagem={erro ?? "Notícia não encontrada."}
-              onRetry={() => {
-                if (router.canGoBack()) router.back();
-                else router.replace("/(tabs)/noticias");
-              }}
+              onRetry={voltar}
             />
           ) : (
             <View style={styles.artigo}>
@@ -140,27 +140,25 @@ export default function NoticiaDetalhe() {
                   source={{ uri: imagem }}
                   style={styles.capa}
                   contentFit="cover"
-                  transition={250}
+                  transition={220}
+                  alt={`Imagem da notícia: ${noticia.titulo}`}
                   accessibilityLabel={`Imagem da notícia: ${noticia.titulo}`}
                 />
               ) : (
                 <View style={[styles.capa, styles.capaVazia]}>
-                  <Feather name="image" size={32} color={colors.inkSoft} />
+                  <Feather name="image" size={28} color={colors.inkSoft} />
                 </View>
               )}
 
               <View style={styles.cabecalho}>
-                <View style={styles.badges}>
-                  <Badge tone={tomDaCategoriaNoticia(noticia.categoria)}>
-                    {noticia.categoria}
-                  </Badge>
-                  {noticia.destaque ? (
-                    <Badge tone="dark">Destaque</Badge>
-                  ) : null}
-                </View>
-                <Text style={styles.titulo}>{noticia.titulo}</Text>
+                <Badge tone={tomDaCategoriaNoticia(noticia.categoria)}>
+                  {noticia.categoria}
+                </Badge>
+                <Text style={styles.titulo} accessibilityRole="header">
+                  {noticia.titulo}
+                </Text>
                 <Text style={styles.meta}>
-                  Por {noticia.autor} · {formatarData(noticia.publicadoEm)}
+                  {noticia.autor} · {formatarData(noticia.publicadoEm)}
                 </Text>
               </View>
 
@@ -174,17 +172,6 @@ export default function NoticiaDetalhe() {
                       {paragrafo.trim()}
                     </Text>
                   ))}
-              </View>
-
-              <View style={styles.rodape}>
-                <Botao
-                  variant="secondary"
-                  icon="arrow-left"
-                  onPress={voltar}
-                  accessibilityLabel="Voltar para a lista de notícias"
-                >
-                  Voltar para notícias
-                </Botao>
               </View>
             </View>
           )}
@@ -220,19 +207,14 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.inkLine,
   },
   pressionado: {
     opacity: 0.65,
   },
   barraTitulo: {
     fontFamily: fonts.semibold,
-    fontSize: 12,
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
-    color: colors.inkMuted,
+    fontSize: 16,
+    color: colors.ink,
   },
   barraEspaco: {
     width: 44,
@@ -246,15 +228,15 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     alignSelf: "center",
     paddingHorizontal: layout.padding,
-    paddingTop: 18,
+    paddingTop: 16,
   },
   artigo: {
     gap: 0,
   },
   capa: {
     width: "100%",
-    aspectRatio: 16 / 10,
-    borderRadius: radius.lg,
+    aspectRatio: 16 / 9,
+    borderRadius: 14,
     backgroundColor: colors.cream200,
   },
   capaVazia: {
@@ -262,38 +244,28 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cabecalho: {
-    paddingTop: 18,
-    paddingBottom: 18,
-    gap: 9,
-  },
-  badges: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
+    paddingTop: 16,
+    paddingBottom: 14,
+    gap: 8,
   },
   titulo: {
-    fontFamily: fonts.display,
-    fontSize: 34,
-    lineHeight: 37,
-    textTransform: "uppercase",
-    letterSpacing: 0.2,
+    fontFamily: fonts.semibold,
+    fontSize: 22,
+    lineHeight: 29,
+    letterSpacing: -0.3,
     color: colors.ink,
   },
   meta: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.inkSoft,
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.inkMuted,
   },
   corpo: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.inkLine,
-    borderRadius: radius.lg,
-    padding: 20,
-    gap: 14,
+    gap: 12,
   },
   resumo: {
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.medium,
     fontSize: 15,
     lineHeight: 23,
     color: colors.ink,
@@ -303,9 +275,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 24,
     color: colors.inkMuted,
-  },
-  rodape: {
-    marginTop: 24,
-    alignItems: "flex-start",
   },
 });

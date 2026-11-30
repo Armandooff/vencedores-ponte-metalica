@@ -86,7 +86,9 @@ export function CampoTexto({
           onFocus={() => setFocado(true)}
           onBlur={() => setFocado(false)}
           placeholder={placeholder}
-          placeholderTextColor={dark ? "rgba(255,255,255,0.38)" : "rgba(10,10,11,0.38)"}
+          placeholderTextColor={
+            dark ? "rgba(255,255,255,0.52)" : "rgba(10,10,11,0.58)"
+          }
           accessibilityLabel={label}
           accessibilityHint={accessibilityHint}
           style={[
@@ -116,10 +118,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    letterSpacing: 0,
     color: colors.inkMuted,
   },
   labelDark: {
@@ -128,11 +129,11 @@ const styles = StyleSheet.create({
   caixa: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
-    minHeight: 52,
-    gap: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    minHeight: 48,
+    gap: 9,
   },
   caixaClara: {
     backgroundColor: colors.white,
@@ -143,26 +144,26 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   caixaFocada: {
-    borderColor: colors.sun,
+    borderColor: colors.sun700,
   },
   caixaErro: {
     borderColor: colors.danger,
   },
   caixaMultiline: {
     alignItems: "flex-start",
-    minHeight: 132,
-    paddingVertical: 12,
+    minHeight: 124,
+    paddingVertical: 10,
   },
   iconeMultiline: {
-    marginTop: 3,
+    marginTop: 4,
   },
   input: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 46,
     fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.ink,
-    paddingVertical: 12,
+    paddingVertical: 11,
   },
   inputDark: {
     color: colors.white,

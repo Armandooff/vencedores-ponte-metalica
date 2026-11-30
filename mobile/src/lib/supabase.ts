@@ -16,6 +16,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
 export const SITE_URL = "https://vencedores-ponte-metalica.vercel.app";
 export const CADASTRO_URL = `${SITE_URL}/cadastro`;
 export const NOTICIAS_SITE_URL = `${SITE_URL}/noticias`;
+export const AJUDA_URL = `${SITE_URL}/ajuda`;
 export const INSTAGRAM_URL =
   "https://www.instagram.com/vencedorespontemetalica/";
 

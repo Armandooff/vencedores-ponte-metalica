@@ -64,54 +64,50 @@ export const spacing = {
 } as const;
 
 export const layout = {
-  maxWidth: 920,
-  padding: 20,
+  maxWidth: 860,
+  padding: 16,
 } as const;
 
 export const shadowCard: ViewStyle = Platform.select({
   web: {
-    boxShadow: "0 22px 48px -32px rgba(10, 10, 11, 0.35)",
+    boxShadow: "0 1px 2px rgba(10, 10, 11, 0.04)",
   },
   default: {
     shadowColor: colors.ink,
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 4,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
 }) as ViewStyle;
 
 export const textStyles: Record<string, TextStyle> = {
   display: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.semibold,
     color: colors.ink,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
-    lineHeight: 44,
-    fontSize: 40,
+    letterSpacing: -0.3,
+    lineHeight: 32,
+    fontSize: 24,
   },
   displaySmall: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.semibold,
     color: colors.ink,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
-    lineHeight: 30,
-    fontSize: 27,
+    letterSpacing: -0.2,
+    lineHeight: 26,
+    fontSize: 20,
   },
   displayTiny: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.semibold,
     color: colors.ink,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-    lineHeight: 20,
-    fontSize: 18,
+    letterSpacing: -0.1,
+    lineHeight: 22,
+    fontSize: 16,
   },
   kicker: {
-    fontFamily: fonts.bold,
-    fontSize: 10,
-    letterSpacing: 2.2,
-    textTransform: "uppercase",
-    color: colors.sun700,
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    letterSpacing: 0.2,
+    color: colors.inkMuted,
   },
   body: {
     fontFamily: fonts.regular,
@@ -132,10 +128,9 @@ export const textStyles: Record<string, TextStyle> = {
     color: colors.inkMuted,
   },
   button: {
-    fontFamily: fonts.bold,
-    fontSize: 13,
-    letterSpacing: 0.7,
-    textTransform: "uppercase",
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    letterSpacing: 0,
   },
 };
 

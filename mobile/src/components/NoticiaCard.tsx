@@ -6,17 +6,11 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatarData } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
 import type { Noticia } from "@/lib/types";
-import { colors, fonts, radius, shadowCard } from "@/theme";
-import { Badge, tomDaCategoriaNoticia } from "./ui/Badge";
+import { colors, fonts } from "@/theme";
 
-export function NoticiaCard({
-  noticia,
-  horizontal = false,
-}: {
-  noticia: Noticia;
-  horizontal?: boolean;
-}) {
+export function NoticiaCard({ noticia }: { noticia: Noticia }) {
   const imagem = urlImagem(noticia.imagem);
+  const dataPublicacao = formatarData(noticia.publicadoEm);
 
   const abrir = () => {
     router.push({
@@ -29,97 +23,68 @@ export function NoticiaCard({
     <Pressable
       onPress={abrir}
       accessibilityRole="button"
-      accessibilityLabel={`Ler notícia: ${noticia.titulo}`}
       accessibilityHint="Abre a notícia completa."
-      style={({ pressed }) => [
-        styles.card,
-        horizontal && styles.cardHorizontal,
-        pressed && styles.pressionado,
-      ]}
+      style={({ pressed }) => [styles.card, pressed && styles.pressionado]}
     >
-      <View
-        style={[
-          styles.imagemArea,
-          horizontal && styles.imagemAreaHorizontal,
-        ]}
-      >
+      <View style={styles.imagemArea}>
         {imagem ? (
           <Image
             source={{ uri: imagem }}
             style={styles.imagem}
             contentFit="cover"
-            transition={220}
-            accessibilityLabel={noticia.titulo}
+            transition={180}
+            alt=""
+            accessibilityLabel=""
             accessibilityIgnoresInvertColors
           />
         ) : (
           <View style={styles.imagemVazia}>
-            <Feather name="image" size={24} color={colors.inkSoft} />
+            <Feather name="image" size={20} color={colors.inkSoft} />
           </View>
         )}
       </View>
 
-      <View style={[styles.conteudo, horizontal && styles.conteudoHorizontal]}>
-        <View style={styles.linhaTopo}>
-          <Badge tone={tomDaCategoriaNoticia(noticia.categoria)}>
+      <View style={styles.conteudo}>
+        <View style={styles.metaLinha}>
+          <Text style={styles.categoria} numberOfLines={1}>
             {noticia.categoria}
-          </Badge>
-          {noticia.destaque ? (
-            <Badge tone="dark">Destaque</Badge>
-          ) : null}
+          </Text>
+          <Text style={styles.separador}>·</Text>
+          <Text style={styles.data} numberOfLines={1}>
+            {dataPublicacao}
+          </Text>
         </View>
-        <Text
-          style={[styles.titulo, horizontal && styles.tituloHorizontal]}
-          numberOfLines={horizontal ? 2 : 3}
-        >
+        <Text style={styles.titulo} numberOfLines={2}>
           {noticia.titulo}
         </Text>
-        <Text
-          style={styles.resumo}
-          numberOfLines={horizontal ? 2 : 3}
-        >
-          {noticia.resumo}
-        </Text>
-        <View style={styles.rodape}>
-          <Text style={styles.data}>
-            {formatarData(noticia.publicadoEm)}
-          </Text>
-          <View style={styles.ler}>
-            <Text style={styles.lerTexto}>Ler</Text>
-            <Feather name="arrow-right" size={13} color={colors.sun700} />
-          </View>
-        </View>
       </View>
+
+      <Feather name="chevron-right" size={18} color={colors.inkSoft} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     backgroundColor: colors.white,
-    borderRadius: radius.lg,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.inkLine,
-    overflow: "hidden",
-    ...shadowCard,
-  },
-  cardHorizontal: {
-    flexDirection: "row",
+    padding: 10,
+    minHeight: 92,
   },
   pressionado: {
-    opacity: 0.86,
-    transform: [{ scale: 0.995 }],
+    opacity: 0.82,
   },
   imagemArea: {
-    width: "100%",
-    aspectRatio: 16 / 9,
+    width: 76,
+    height: 76,
+    borderRadius: 10,
+    overflow: "hidden",
     backgroundColor: colors.cream200,
-  },
-  imagemAreaHorizontal: {
-    width: 118,
-    aspectRatio: undefined,
-    alignSelf: "stretch",
-    minHeight: 150,
   },
   imagem: {
     width: "100%",
@@ -131,63 +96,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   conteudo: {
-    padding: 16,
-    gap: 8,
-  },
-  conteudoHorizontal: {
     flex: 1,
-    padding: 14,
-    gap: 6,
-    justifyContent: "center",
-  },
-  linhaTopo: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  titulo: {
-    fontFamily: fonts.display,
-    fontSize: 23,
-    lineHeight: 26,
-    textTransform: "uppercase",
-    color: colors.ink,
-    letterSpacing: 0.2,
-  },
-  tituloHorizontal: {
-    fontSize: 18,
-    lineHeight: 21,
-  },
-  resumo: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.inkMuted,
-  },
-  rodape: {
-    marginTop: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  data: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 10,
-    letterSpacing: 0.4,
-    color: colors.inkSoft,
-  },
-  ler: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: 4,
   },
-  lerTexto: {
-    fontFamily: fonts.bold,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: "uppercase",
+  metaLinha: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  categoria: {
+    flexShrink: 1,
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    lineHeight: 15,
     color: colors.sun700,
+  },
+  separador: {
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    color: colors.inkSoft,
+  },
+  data: {
+    flexShrink: 1,
+    fontFamily: fonts.regular,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.inkMuted,
+  },
+  titulo: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    lineHeight: 19,
+    letterSpacing: -0.1,
+    color: colors.ink,
   },
 });

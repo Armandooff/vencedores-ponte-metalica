@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { colors, radius, shadowCard, spacing } from "@/theme";
+import { colors, shadowCard, spacing } from "@/theme";
 
 export function Card({
   children,
@@ -29,9 +29,9 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: spacing.xl,
+    padding: spacing.lg,
   },
   light: {
     backgroundColor: colors.white,

@@ -8,15 +8,16 @@ import { colors, fonts } from "@/theme";
 export default function NaoEncontrado() {
   return (
     <View style={styles.tela}>
-      <Logo size="lg" />
+      <Logo size="md" />
       <Text style={styles.codigo}>404</Text>
-      <Text style={styles.titulo}>Essa onda não encontramos.</Text>
+      <Text style={styles.titulo} accessibilityRole="header">
+        Página não encontrada
+      </Text>
       <Text style={styles.texto}>
-        A página que você tentou abrir não existe ou foi movida.
+        O endereço não existe ou foi movido.
       </Text>
       <Botao
         variant="primary"
-        icon="arrow-left"
         onPress={() => router.replace("/")}
         accessibilityLabel="Voltar para o início"
       >
@@ -33,30 +34,29 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-    gap: 12,
+    gap: 10,
   },
   codigo: {
-    marginTop: 16,
-    fontFamily: fonts.display,
-    fontSize: 74,
-    lineHeight: 74,
-    color: colors.sun,
+    marginTop: 12,
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    color: colors.sun700,
   },
   titulo: {
-    fontFamily: fonts.display,
-    fontSize: 30,
-    lineHeight: 34,
-    textTransform: "uppercase",
+    fontFamily: fonts.semibold,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.2,
     textAlign: "center",
     color: colors.ink,
   },
   texto: {
-    maxWidth: 360,
+    maxWidth: 320,
     fontFamily: fonts.regular,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 20,
     textAlign: "center",
     color: colors.inkMuted,
-    marginBottom: 8,
+    marginBottom: 6,
   },
 });

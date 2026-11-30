@@ -1,6 +1,12 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { useDados } from "@/lib/data";
 import { colors, fonts, radius } from "@/theme";
@@ -17,14 +23,11 @@ export function RsvpControl({
 }) {
   const { confirmarPresenca, cancelarPresenca } = useDados();
   const [salvando, setSalvando] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    tom: "success" | "error";
-    texto: string;
-  } | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
 
   const executar = async (acao: "confirmar" | "cancelar") => {
     if (salvando) return;
-    setFeedback(null);
+    setErro(null);
     setSalvando(true);
 
     const resultado =
@@ -35,36 +38,20 @@ export function RsvpControl({
     setSalvando(false);
 
     if (!resultado.ok) {
-      setFeedback({ tom: "error", texto: resultado.erro });
-      return;
+      setErro(resultado.erro);
     }
-
-    setFeedback({
-      tom: "success",
-      texto:
-        acao === "confirmar"
-          ? "Presença confirmada. A coordenação verá seu nome na lista."
-          : "Presença cancelada.",
-    });
   };
 
   return (
     <View style={styles.area}>
       {confirmado ? (
-        <>
-          <View style={styles.confirmado} accessibilityLiveRegion="polite">
-            {salvando ? (
-              <ActivityIndicator size="small" color={colors.success} />
-            ) : (
-              <Feather name="check-circle" size={18} color={colors.success} />
-            )}
-            <View style={styles.confirmadoTextoArea}>
-              <Text style={styles.confirmadoTitulo}>Presença confirmada</Text>
-              <Text style={styles.confirmadoTexto}>
-                A coordenação já sabe que você vai.
-              </Text>
-            </View>
-          </View>
+        <View style={styles.confirmado} accessibilityLiveRegion="polite">
+          {salvando ? (
+            <ActivityIndicator size="small" color={colors.success} />
+          ) : (
+            <Feather name="check-circle" size={17} color={colors.success} />
+          )}
+          <Text style={styles.confirmadoTexto}>Presença confirmada</Text>
           <Pressable
             onPress={() => void executar("cancelar")}
             disabled={salvando}
@@ -77,10 +64,9 @@ export function RsvpControl({
               salvando && styles.desativado,
             ]}
           >
-            <Feather name="x" size={14} color={colors.danger} />
-            <Text style={styles.cancelarTexto}>Cancelar presença</Text>
+            <Text style={styles.cancelarTexto}>Cancelar</Text>
           </Pressable>
-        </>
+        </View>
       ) : (
         <Botao
           variant="primary"
@@ -95,32 +81,10 @@ export function RsvpControl({
         </Botao>
       )}
 
-      {feedback ? (
-        <View
-          style={[
-            styles.feedback,
-            feedback.tom === "success" ? styles.feedbackOk : styles.feedbackErro,
-          ]}
-          accessibilityLiveRegion="polite"
-        >
-          <Feather
-            name={feedback.tom === "success" ? "check" : "alert-circle"}
-            size={13}
-            color={
-              feedback.tom === "success" ? colors.success : colors.danger
-            }
-          />
-          <Text
-            style={[
-              styles.feedbackTexto,
-              {
-                color:
-                  feedback.tom === "success" ? colors.success : colors.danger,
-              },
-            ]}
-          >
-            {feedback.texto}
-          </Text>
+      {erro ? (
+        <View style={styles.feedback} accessibilityLiveRegion="polite">
+          <Feather name="alert-circle" size={13} color={colors.danger} />
+          <Text style={styles.feedbackTexto}>{erro}</Text>
         </View>
       ) : null}
     </View>
@@ -131,41 +95,30 @@ const styles = StyleSheet.create({
   area: {
     gap: 8,
     width: "100%",
-    maxWidth: 420,
   },
   confirmado: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     backgroundColor: colors.successBg,
     borderWidth: 1,
     borderColor: colors.successLine,
-    borderRadius: radius.md,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    borderRadius: radius.sm,
+    paddingLeft: 12,
+    paddingRight: 6,
     minHeight: 48,
   },
-  confirmadoTextoArea: {
+  confirmadoTexto: {
     flex: 1,
-  },
-  confirmadoTitulo: {
     fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.success,
   },
-  confirmadoTexto: {
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    lineHeight: 15,
-    color: colors.success,
-    opacity: 0.8,
-  },
   cancelar: {
-    flexDirection: "row",
+    minHeight: 44,
+    minWidth: 44,
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
-    minHeight: 44,
     paddingHorizontal: 8,
   },
   cancelarTexto: {
@@ -186,21 +139,16 @@ const styles = StyleSheet.create({
     gap: 7,
     borderRadius: radius.sm,
     borderWidth: 1,
+    borderColor: colors.dangerLine,
+    backgroundColor: colors.dangerBg,
     paddingHorizontal: 10,
     paddingVertical: 8,
-  },
-  feedbackOk: {
-    backgroundColor: colors.successBg,
-    borderColor: colors.successLine,
-  },
-  feedbackErro: {
-    backgroundColor: colors.dangerBg,
-    borderColor: colors.dangerLine,
   },
   feedbackTexto: {
     flex: 1,
     fontFamily: fonts.medium,
     fontSize: 11,
     lineHeight: 16,
+    color: colors.danger,
   },
 });

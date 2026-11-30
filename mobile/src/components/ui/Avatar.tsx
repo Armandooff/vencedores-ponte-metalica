@@ -43,6 +43,7 @@ export function Avatar({
           contentFit="cover"
           transition={180}
           onError={() => setFalhou(true)}
+          alt={`Foto de ${nome}`}
           accessibilityLabel={`Foto de ${nome}`}
         />
       ) : (
@@ -51,7 +52,7 @@ export function Avatar({
             styles.iniciais,
             { fontSize: Math.max(14, size * 0.3), color: colors.ink },
           ]}
-          accessibilityLabel={`Avatar de ${nome}`}
+          aria-hidden
         >
           {iniciais(nome)}
         </Text>
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   borda: {
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: colors.white,
   },
   fallback: {

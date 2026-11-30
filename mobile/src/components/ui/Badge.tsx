@@ -114,11 +114,11 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 5,
     borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   ponto: {
     width: 6,
@@ -126,9 +126,9 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   texto: {
-    fontFamily: fonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    lineHeight: 15,
+    letterSpacing: 0.1,
   },
 });

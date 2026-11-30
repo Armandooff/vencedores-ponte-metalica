@@ -9,13 +9,13 @@ import {
 } from "react-native";
 
 import { EventCard } from "@/components/EventCard";
-import { AvisoInline, EmptyState, ErrorState, LoadingState } from "@/components/ui/Estados";
+import { AvisoInline, ErrorState, LoadingState } from "@/components/ui/Estados";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Screen } from "@/components/ui/Screen";
 import { TopBar } from "@/components/ui/TopBar";
 import { useDados } from "@/lib/data";
 import { hojeISO } from "@/lib/format";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts } from "@/theme";
 
 type Filtro = "proximos" | "encerrados";
 
@@ -50,18 +50,14 @@ export default function Agenda() {
   return (
     <Screen refreshing={atualizando} onRefresh={() => void atualizar()}>
       <TopBar />
-      <PageHeader
-        sobretitulo="Minha agenda"
-        titulo="Agenda"
-        descricao="Treinos, competições e encontros do projeto. Confirme sua presença para ajudar a coordenação a se preparar."
-      />
+      <PageHeader titulo="Agenda" />
 
       <View style={styles.segmentado} accessibilityRole="tablist">
         <Pressable
           onPress={() => setFiltro("proximos")}
           accessibilityRole="tab"
           accessibilityState={{ selected: filtro === "proximos" }}
-          accessibilityLabel={`Próximos, ${proximos.length} eventos`}
+          accessibilityLabel={`Próximos ${proximos.length}`}
           style={({ pressed }) => [
             styles.segmento,
             filtro === "proximos" && styles.segmentoAtivo,
@@ -74,30 +70,23 @@ export default function Agenda() {
               filtro === "proximos" && styles.segmentoTextoAtivo,
             ]}
           >
-            Próximos
-          </Text>
-          <View
-            style={[
-              styles.contador,
-              filtro === "proximos" && styles.contadorAtivo,
-            ]}
-          >
+            Próximos{" "}
             <Text
               style={[
-                styles.contadorTexto,
-                filtro === "proximos" && styles.contadorTextoAtivo,
+                styles.contador,
+                filtro === "proximos" && styles.contadorAtivo,
               ]}
             >
               {proximos.length}
             </Text>
-          </View>
+          </Text>
         </Pressable>
 
         <Pressable
           onPress={() => setFiltro("encerrados")}
           accessibilityRole="tab"
           accessibilityState={{ selected: filtro === "encerrados" }}
-          accessibilityLabel={`Encerrados, ${encerrados.length} eventos`}
+          accessibilityLabel={`Encerrados ${encerrados.length}`}
           style={({ pressed }) => [
             styles.segmento,
             filtro === "encerrados" && styles.segmentoAtivo,
@@ -110,23 +99,16 @@ export default function Agenda() {
               filtro === "encerrados" && styles.segmentoTextoAtivo,
             ]}
           >
-            Encerrados
-          </Text>
-          <View
-            style={[
-              styles.contador,
-              filtro === "encerrados" && styles.contadorAtivo,
-            ]}
-          >
+            Encerrados{" "}
             <Text
               style={[
-                styles.contadorTexto,
-                filtro === "encerrados" && styles.contadorTextoAtivo,
+                styles.contador,
+                filtro === "encerrados" && styles.contadorAtivo,
               ]}
             >
               {encerrados.length}
             </Text>
-          </View>
+          </Text>
         </Pressable>
       </View>
 
@@ -137,26 +119,25 @@ export default function Agenda() {
       ) : null}
 
       {carregandoAgenda && !eventos.length ? (
-        <LoadingState mensagem="Montando a agenda..." />
+        <LoadingState mensagem="Carregando agenda..." />
       ) : erroAgenda && !eventos.length ? (
         <ErrorState
           mensagem={erroAgenda}
           onRetry={() => void atualizar()}
         />
       ) : lista.length === 0 ? (
-        <EmptyState
-          icone={filtro === "proximos" ? "calendar" : "archive"}
-          titulo={
-            filtro === "proximos"
-              ? "Nada marcado por enquanto."
-              : "Nenhum encontro encerrado."
-          }
-          mensagem={
-            filtro === "proximos"
-              ? "Quando a coordenação publicar um novo treino ou competição, ele aparece aqui."
-              : "Quando os encontros passarem, eles ficam guardados nesta aba como histórico."
-          }
-        />
+        <View style={styles.vazio}>
+          <Feather
+            name={filtro === "proximos" ? "calendar" : "archive"}
+            size={18}
+            color={colors.sun700}
+          />
+          <Text style={styles.vazioTitulo}>
+            {filtro === "proximos"
+              ? "Nenhum encontro agendado"
+              : "Nenhum encontro encerrado"}
+          </Text>
+        </View>
       ) : (
         <View style={[styles.lista, largo && styles.listaLarga]}>
           {lista.map((evento) => (
@@ -169,14 +150,6 @@ export default function Agenda() {
           ))}
         </View>
       )}
-
-      <View style={styles.nota}>
-        <Feather name="info" size={15} color={colors.sun700} />
-        <Text style={styles.notaTexto}>
-          A pré-confirmação é um aviso para a coordenação. A presença oficial
-          continua sendo registrada na chamada do dia do evento.
-        </Text>
-      </View>
     </Screen>
   );
 }
@@ -185,60 +158,52 @@ const styles = StyleSheet.create({
   segmentado: {
     flexDirection: "row",
     backgroundColor: colors.cream200,
-    borderRadius: radius.pill,
-    padding: 4,
-    gap: 4,
-    marginBottom: 20,
-    alignSelf: "flex-start",
+    borderRadius: 12,
+    padding: 3,
+    gap: 3,
+    marginBottom: 16,
   },
   segmento: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    minHeight: 44,
-    borderRadius: radius.pill,
-    paddingHorizontal: 15,
-    paddingVertical: 8,
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 40,
+    borderRadius: 9,
+    paddingHorizontal: 10,
   },
   segmentoAtivo: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.inkLine,
   },
   pressionado: {
     opacity: 0.75,
   },
   segmentoTexto: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
+    fontFamily: fonts.medium,
+    fontSize: 13,
     color: colors.inkMuted,
   },
   segmentoTextoAtivo: {
-    color: colors.white,
-  },
-  contador: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "rgba(10,10,11,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
-  },
-  contadorAtivo: {
-    backgroundColor: colors.sun,
-  },
-  contadorTexto: {
-    fontFamily: fonts.bold,
-    fontSize: 9,
-    color: colors.inkMuted,
-  },
-  contadorTextoAtivo: {
+    fontFamily: fonts.semibold,
     color: colors.ink,
   },
+  contador: {
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    color: colors.inkSoft,
+  },
+  contadorAtivo: {
+    fontFamily: fonts.semibold,
+    color: colors.sun700,
+  },
   avisoArea: {
-    marginBottom: 14,
+    marginBottom: 12,
   },
   lista: {
-    gap: 14,
+    gap: 12,
   },
   listaLarga: {
     flexDirection: "row",
@@ -251,20 +216,21 @@ const styles = StyleSheet.create({
   colunaMobile: {
     width: "100%",
   },
-  nota: {
-    marginTop: 24,
+  vazio: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.inkLine,
-    paddingTop: 15,
+    alignItems: "center",
+    gap: 9,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.inkLine,
+    borderRadius: 14,
+    minHeight: 64,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  notaTexto: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    lineHeight: 17,
-    color: colors.inkSoft,
+  vazioTitulo: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: colors.inkMuted,
   },
 });

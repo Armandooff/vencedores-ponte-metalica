@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 import { BrandLoading } from "@/components/ui/Estados";
 import { useAuth } from "@/lib/auth";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, layout } from "@/theme";
 
 export default function TabsLayout() {
   const { atleta, estado } = useAuth();
@@ -25,18 +25,25 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.inkSoft,
         tabBarHideOnKeyboard: true,
         tabBarLabelStyle: {
-          fontFamily: fonts.semibold,
-          fontSize: 9.5,
-          letterSpacing: 0.5,
+          fontFamily: fonts.medium,
+          fontSize: 10.5,
+          letterSpacing: 0,
         },
         tabBarLabelPosition: "below-icon",
         tabBarStyle: {
           backgroundColor: colors.cream50,
           borderTopColor: colors.inkLine,
           borderTopWidth: 1,
-          height: Platform.OS === "web" ? 64 : undefined,
-          paddingTop: 7,
-          paddingBottom: Platform.OS === "web" ? 7 : undefined,
+          height: Platform.OS === "web" ? 58 : undefined,
+          paddingTop: 6,
+          paddingBottom: Platform.OS === "web" ? 6 : undefined,
+          ...(Platform.OS === "web"
+            ? {
+                width: "100%",
+                maxWidth: layout.maxWidth,
+                alignSelf: "center",
+              }
+            : null),
         },
         tabBarItemStyle: {
           minHeight: 48,

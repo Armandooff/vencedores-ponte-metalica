@@ -8,7 +8,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import * as WebBrowser from "expo-web-browser";
 
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge, tomDoStatus } from "@/components/ui/Badge";
@@ -21,13 +20,11 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { TopBar } from "@/components/ui/TopBar";
 import { useAuth } from "@/lib/auth";
 import {
-  mensagemStatus,
   rotuloCategoriaOuPendente,
   rotuloStatus,
 } from "@/lib/categorias";
 import { formatarData, mascararTelefone } from "@/lib/format";
-import { INSTAGRAM_URL, SITE_URL } from "@/lib/supabase";
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts } from "@/theme";
 
 function LinhaInfo({
   icone,
@@ -69,115 +66,87 @@ export default function Perfil() {
     setConfirmandoSaida(false);
   };
 
-  const abrirSite = () => {
-    void WebBrowser.openBrowserAsync(SITE_URL);
-  };
-
-  const abrirInstagram = () => {
-    void WebBrowser.openBrowserAsync(INSTAGRAM_URL);
-  };
-
   return (
     <Screen>
       <TopBar mostrarAvatar={false} />
-      <PageHeader
-        sobretitulo="Minha conta"
-        titulo="Perfil"
-        descricao="Seus dados no projeto. Nome, e-mail, CPF e categoria são mantidos pela coordenação."
-      />
+      <PageHeader titulo="Perfil" />
 
-      <View style={[styles.grid, largo && styles.gridLargo]}>
-        <View style={largo ? styles.coluna : styles.colunaMobile}>
-          <View style={styles.hero}>
-            <View style={styles.heroGlow} />
+      <View style={[styles.grade, largo && styles.gradeLargo]}>
+        <View style={[styles.coluna, largo && styles.colunaLarga]}>
+          <Card style={styles.identidade}>
             <Avatar
               nome={atleta.nomeCompleto}
               foto={atleta.foto}
-              size={86}
-              borda
+              size={56}
             />
-            <Text style={styles.nome}>{atleta.nomeCompleto}</Text>
-            <Text style={styles.categoria}>
-              {rotuloCategoriaOuPendente(atleta.categoria)}
-            </Text>
-            <View style={styles.heroBadges}>
-              <Badge tone={tomDoStatus(atleta.status)} dot>
-                {rotuloStatus[atleta.status]}
-              </Badge>
-              <Badge tone="dark">Atleta do projeto</Badge>
+            <View style={styles.identidadeTexto}>
+              <Text style={styles.nome}>{atleta.nomeCompleto}</Text>
+              <View style={styles.chips}>
+                <Badge tone={tomDoStatus(atleta.status)} dot>
+                  {rotuloStatus[atleta.status]}
+                </Badge>
+                <Badge tone="neutral">
+                  {rotuloCategoriaOuPendente(atleta.categoria)}
+                </Badge>
+              </View>
             </View>
+          </Card>
+
+          <View style={styles.secao}>
+            <SectionHeader titulo="Dados" />
+            <Card flat style={styles.cardDados}>
+              <LinhaInfo
+                icone="mail"
+                rotulo="E-mail"
+                valor={atleta.email || "Não informado"}
+              />
+              <View style={styles.divisor} />
+              <LinhaInfo
+                icone="phone"
+                rotulo="Telefone / WhatsApp"
+                valor={
+                  atleta.telefone
+                    ? mascararTelefone(atleta.telefone)
+                    : "Não informado"
+                }
+              />
+              <View style={styles.divisor} />
+              <LinhaInfo
+                icone="award"
+                rotulo="Categoria"
+                valor={rotuloCategoriaOuPendente(atleta.categoria)}
+              />
+              <View style={styles.divisor} />
+              <LinhaInfo
+                icone="calendar"
+                rotulo="No projeto desde"
+                valor={
+                  atleta.criadoEm
+                    ? formatarData(atleta.criadoEm)
+                    : "Não informado"
+                }
+              />
+            </Card>
           </View>
-
-          <Card style={styles.cardInfo}>
-            <Text style={styles.cardTitulo}>Dados de contato</Text>
-            <LinhaInfo
-              icone="mail"
-              rotulo="E-mail"
-              valor={atleta.email || "Não informado"}
-            />
-            <LinhaInfo
-              icone="phone"
-              rotulo="Telefone / WhatsApp"
-              valor={
-                atleta.telefone
-                  ? mascararTelefone(atleta.telefone)
-                  : "Não informado"
-              }
-            />
-            <LinhaInfo
-              icone="award"
-              rotulo="Categoria"
-              valor={rotuloCategoriaOuPendente(atleta.categoria)}
-            />
-            <LinhaInfo
-              icone="calendar"
-              rotulo="No projeto desde"
-              valor={
-                atleta.criadoEm ? formatarData(atleta.criadoEm) : "Não informado"
-              }
-            />
-          </Card>
-
-          <Card style={styles.cardStatus}>
-            <View style={styles.statusTopo}>
-              <Text style={styles.cardTitulo}>Status da inscrição</Text>
-              <Badge tone={tomDoStatus(atleta.status)}>
-                {rotuloStatus[atleta.status]}
-              </Badge>
-            </View>
-            <Text style={styles.statusMensagem}>
-              {mensagemStatus[atleta.status]}
-            </Text>
-          </Card>
         </View>
 
-        <View style={largo ? styles.coluna : styles.colunaMobile}>
-          <SectionHeader titulo="Minha história" />
-          <Card style={styles.cardHistoria}>
-            {atleta.historia ? (
-              <>
-                <Text style={styles.aspas}>“</Text>
+        <View style={[styles.coluna, largo && styles.colunaLarga]}>
+          <View style={styles.secao}>
+            <SectionHeader
+              titulo="Minha história"
+              acaoLabel="Editar"
+              onAcao={() => router.push("/editar-perfil")}
+            />
+            <Card style={styles.cardHistoria}>
+              {atleta.historia ? (
                 <Text style={styles.historia}>{atleta.historia}</Text>
-                <View style={styles.autorLinha}>
-                  <View style={styles.autorTraco} />
-                  <Text style={styles.autor}>{atleta.nomeCompleto}</Text>
-                </View>
-              </>
-            ) : (
-              <View style={styles.historiaVazia}>
-                <View style={styles.historiaIcone}>
-                  <Feather name="edit-3" size={20} color={colors.sun700} />
-                </View>
-                <Text style={styles.historiaVaziaTitulo}>
-                  Sua história ainda não foi contada.
+              ) : (
+                <Text style={styles.historiaVazia}>
+                  Nenhuma história adicionada.
                 </Text>
-                <Text style={styles.historiaVaziaTexto}>
-                  Conte como o bodyboard entrou na sua vida e o que você sonha
-                  alcançar no projeto. Você pode editar quando quiser.
-                </Text>
-              </View>
-            )}
-          </Card>
+              )}
+            </Card>
+          </View>
 
           <View style={styles.acoes}>
             <Botao
@@ -185,64 +154,30 @@ export default function Perfil() {
               icon="edit-3"
               onPress={() => router.push("/editar-perfil")}
               fullWidth
-              accessibilityLabel="Editar telefone e história do perfil"
+              accessibilityLabel="Editar perfil: telefone e história"
             >
               Editar perfil
             </Botao>
-            <Botao
-              variant="dangerGhost"
-              icon="log-out"
+            <Pressable
               onPress={() => setConfirmandoSaida(true)}
-              fullWidth
+              accessibilityRole="button"
               accessibilityLabel="Sair da conta"
+              style={({ pressed }) => [
+                styles.sair,
+                pressed && styles.pressionado,
+              ]}
             >
-              Sair da conta
-            </Botao>
+              <Feather name="log-out" size={16} color={colors.danger} />
+              <Text style={styles.sairTexto}>Sair da conta</Text>
+            </Pressable>
           </View>
-
-          <Text style={styles.nota}>
-            Nome, e-mail, CPF, data de nascimento, categoria e dados dos
-            responsáveis são atualizados pela coordenação do projeto.
-          </Text>
-
-          <Card style={styles.cardLinks} flat>
-            <Pressable
-              onPress={abrirSite}
-              accessibilityRole="link"
-              accessibilityLabel="Abrir site do projeto"
-              style={({ pressed }) => [
-                styles.link,
-                pressed && styles.pressionado,
-              ]}
-            >
-              <Feather name="globe" size={16} color={colors.sun700} />
-              <Text style={styles.linkTexto}>Site do projeto</Text>
-              <Feather name="external-link" size={14} color={colors.inkSoft} />
-            </Pressable>
-            <View style={styles.linkDivisor} />
-            <Pressable
-              onPress={abrirInstagram}
-              accessibilityRole="link"
-              accessibilityLabel="Abrir Instagram do projeto"
-              style={({ pressed }) => [
-                styles.link,
-                pressed && styles.pressionado,
-              ]}
-            >
-              <Feather name="instagram" size={16} color={colors.sun700} />
-              <Text style={styles.linkTexto}>@vencedorespontemetalica</Text>
-              <Feather name="external-link" size={14} color={colors.inkSoft} />
-            </Pressable>
-          </Card>
-
-          <Text style={styles.versao}>Vencedores · Protótipo 0.1.0</Text>
         </View>
       </View>
 
       <ConfirmDialog
         visivel={confirmandoSaida}
         titulo="Sair da conta?"
-        mensagem="Você vai precisar entrar novamente com seu e-mail e senha para acessar o app."
+        mensagem="Você vai precisar entrar novamente com seu e-mail e senha."
         confirmarLabel="Sair"
         destrutivo
         carregando={saindo}
@@ -254,230 +189,118 @@ export default function Perfil() {
 }
 
 const styles = StyleSheet.create({
-  grid: {
+  grade: {
     gap: 22,
   },
-  gridLargo: {
+  gradeLargo: {
     flexDirection: "row",
     alignItems: "flex-start",
+    gap: 28,
   },
   coluna: {
-    flex: 1,
     minWidth: 0,
     gap: 18,
   },
-  colunaMobile: {
-    width: "100%",
-    gap: 18,
+  colunaLarga: {
+    flex: 1,
   },
-  hero: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    alignItems: "center",
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    overflow: "hidden",
-  },
-  heroGlow: {
-    position: "absolute",
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: "rgba(255,107,24,0.16)",
-    top: -130,
-    right: -80,
-  },
-  nome: {
-    marginTop: 14,
-    fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 30,
-    textTransform: "uppercase",
-    textAlign: "center",
-    color: colors.white,
-  },
-  categoria: {
-    marginTop: 4,
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    color: colors.sun,
-    textAlign: "center",
-  },
-  heroBadges: {
-    marginTop: 14,
+  identidade: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    alignItems: "center",
+    gap: 14,
+  },
+  identidadeTexto: {
+    flex: 1,
     gap: 7,
   },
-  cardInfo: {
-    gap: 14,
-    padding: 18,
-  },
-  cardTitulo: {
-    fontFamily: fonts.display,
-    fontSize: 20,
+  nome: {
+    fontFamily: fonts.semibold,
+    fontSize: 18,
     lineHeight: 24,
-    letterSpacing: 0.2,
-    textTransform: "uppercase",
+    letterSpacing: -0.2,
     color: colors.ink,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  secao: {
+    gap: 0,
+  },
+  cardDados: {
+    padding: 0,
+    overflow: "hidden",
   },
   infoLinha: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 11,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   infoIcone: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(255,107,24,0.11)",
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(255,107,24,0.10)",
     alignItems: "center",
     justifyContent: "center",
   },
   infoTextoArea: {
     flex: 1,
-    gap: 2,
-    paddingTop: 1,
+    gap: 1,
   },
   infoRotulo: {
-    fontFamily: fonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.3,
-    textTransform: "uppercase",
-    color: colors.inkSoft,
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.inkMuted,
   },
   infoValor: {
     fontFamily: fonts.medium,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
   },
-  cardStatus: {
-    padding: 18,
-    gap: 10,
-  },
-  statusTopo: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  statusMensagem: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.inkMuted,
+  divisor: {
+    height: 1,
+    backgroundColor: colors.inkLine,
+    marginLeft: 55,
   },
   cardHistoria: {
-    padding: 22,
-    minHeight: 178,
+    minHeight: 120,
     justifyContent: "center",
   },
-  aspas: {
-    fontFamily: fonts.display,
-    fontSize: 48,
-    lineHeight: 40,
-    color: colors.sun,
-  },
   historia: {
-    marginTop: -4,
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 22,
     color: colors.inkMuted,
   },
-  autorLinha: {
-    marginTop: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  autorTraco: {
-    width: 20,
-    height: 1,
-    backgroundColor: colors.sun,
-  },
-  autor: {
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    color: colors.inkSoft,
-  },
   historiaVazia: {
-    alignItems: "flex-start",
-    gap: 7,
-  },
-  historiaIcone: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "rgba(255,107,24,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 2,
-  },
-  historiaVaziaTitulo: {
-    fontFamily: fonts.display,
-    fontSize: 21,
-    lineHeight: 25,
-    textTransform: "uppercase",
-    color: colors.ink,
-  },
-  historiaVaziaTexto: {
     fontFamily: fonts.regular,
     fontSize: 13,
-    lineHeight: 20,
+    lineHeight: 19,
     color: colors.inkMuted,
   },
   acoes: {
-    gap: 10,
+    gap: 6,
   },
-  nota: {
-    fontFamily: fonts.regular,
-    fontSize: 10,
-    lineHeight: 16,
-    color: colors.inkSoft,
-    textAlign: "center",
-    paddingHorizontal: 8,
-  },
-  cardLinks: {
-    padding: 0,
-    overflow: "hidden",
-  },
-  link: {
+  sair: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    justifyContent: "center",
+    gap: 6,
     minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    borderRadius: 12,
   },
-  linkDivisor: {
-    height: 1,
-    backgroundColor: colors.inkLine,
-    marginHorizontal: 16,
-  },
-  linkTexto: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.inkMuted,
+  sairTexto: {
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    color: colors.danger,
   },
   pressionado: {
     opacity: 0.65,
-  },
-  versao: {
-    fontFamily: fonts.medium,
-    fontSize: 9,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    color: colors.inkSoft,
-    textAlign: "center",
   },
 });
