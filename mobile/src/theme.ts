@@ -1,28 +1,60 @@
-import { Platform, type TextStyle, type ViewStyle } from "react-native";
+import { Platform, type ViewStyle } from "react-native";
 
 /**
  * Identidade visual do projeto Vencedores da Ponte Metálica.
- * Ink = preto profundo, Sun = laranja do pôr do sol, Background = cinza muito claro, Surface = branco.
+ * Ink = preto de marca, Sun = laranja, fundos neutros sem bege.
+ * `ink` é a cor de texto principal e se adapta ao tema.
  */
-export const colors = {
+export type TemaModo = "light" | "dark";
+
+export type Cores = {
+  ink: string;
+  inkMuted: string;
+  inkSoft: string;
+  background: string;
+  surface: string;
+  surfaceMuted: string;
+  line: string;
+  lineStrong: string;
+  sun: string;
+  sun700: string;
+  sunSoft: string;
+  brandInk: string;
+  onSun: string;
+  white: string;
+  whiteMuted: string;
+  whiteSoft: string;
+  success: string;
+  successBg: string;
+  successLine: string;
+  warning: string;
+  warningBg: string;
+  warningLine: string;
+  danger: string;
+  dangerBg: string;
+  dangerLine: string;
+  sky: string;
+  skyBg: string;
+  skyLine: string;
+};
+
+export const lightColors: Cores = {
   ink: "#0A0A0B",
-  ink800: "#111114",
-  ink700: "#1A1A1E",
-  inkLine: "#E4E6EA",
-  inkLineStrong: "#CDD1D8",
-  inkMuted: "rgba(10, 10, 11, 0.64)",
-  inkSoft: "rgba(10, 10, 11, 0.58)",
-  sun: "#FF6B18",
-  sun400: "#FF8C42",
-  sun700: "#B33D00",
-  background: "#F7F7F8",
+  inkMuted: "rgba(10, 10, 11, 0.68)",
+  inkSoft: "rgba(10, 10, 11, 0.62)",
+  background: "#F2F2F4",
   surface: "#FFFFFF",
-  surfaceMuted: "#F1F2F4",
-  line: "#E4E6EA",
-  lineStrong: "#CDD1D8",
+  surfaceMuted: "#E9EAED",
+  line: "#DDE0E5",
+  lineStrong: "#C7CBD3",
+  sun: "#FF6B18",
+  sun700: "#A93600",
+  sunSoft: "rgba(255, 107, 24, 0.12)",
+  brandInk: "#0A0A0B",
+  onSun: "#0A0A0B",
   white: "#FFFFFF",
-  whiteMuted: "rgba(255, 255, 255, 0.62)",
-  whiteSoft: "rgba(255, 255, 255, 0.12)",
+  whiteMuted: "rgba(255, 255, 255, 0.68)",
+  whiteSoft: "rgba(255, 255, 255, 0.14)",
   success: "#1C6B45",
   successBg: "#E7F4EC",
   successLine: "#B9DFC8",
@@ -35,7 +67,38 @@ export const colors = {
   sky: "#1F5F8B",
   skyBg: "#E8F2F8",
   skyLine: "#C3DCEA",
-} as const;
+};
+
+export const darkColors: Cores = {
+  ink: "#F5F5F7",
+  inkMuted: "rgba(245, 245, 247, 0.68)",
+  inkSoft: "rgba(245, 245, 247, 0.50)",
+  background: "#0B0B0D",
+  surface: "#151518",
+  surfaceMuted: "#1E1E22",
+  line: "#2B2B31",
+  lineStrong: "#3C3C44",
+  sun: "#FF6B18",
+  sun700: "#FF9A5C",
+  sunSoft: "rgba(255, 107, 24, 0.16)",
+  brandInk: "#0A0A0B",
+  onSun: "#0A0A0B",
+  white: "#FFFFFF",
+  whiteMuted: "rgba(255, 255, 255, 0.68)",
+  whiteSoft: "rgba(255, 255, 255, 0.14)",
+  success: "#8FE3B0",
+  successBg: "rgba(28, 107, 69, 0.22)",
+  successLine: "rgba(143, 227, 176, 0.32)",
+  warning: "#FFD27A",
+  warningBg: "rgba(138, 90, 0, 0.24)",
+  warningLine: "rgba(255, 210, 122, 0.35)",
+  danger: "#FF9F94",
+  dangerBg: "rgba(169, 41, 29, 0.28)",
+  dangerLine: "rgba(255, 159, 148, 0.35)",
+  sky: "#9BD0F0",
+  skyBg: "rgba(31, 95, 139, 0.28)",
+  skyLine: "rgba(155, 208, 240, 0.35)",
+};
 
 export const fonts = {
   display: "Anton_400Regular",
@@ -70,68 +133,15 @@ export const layout = {
 
 export const shadowCard: ViewStyle = Platform.select({
   web: {
-    boxShadow: "0 1px 2px rgba(10, 10, 11, 0.04)",
+    boxShadow: "0 1px 2px rgba(10, 10, 11, 0.06)",
   },
   default: {
-    shadowColor: colors.ink,
-    shadowOpacity: 0.05,
+    shadowColor: lightColors.brandInk,
+    shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
 }) as ViewStyle;
-
-export const textStyles: Record<string, TextStyle> = {
-  display: {
-    fontFamily: fonts.semibold,
-    color: colors.ink,
-    letterSpacing: -0.3,
-    lineHeight: 28,
-    fontSize: 22,
-  },
-  displaySmall: {
-    fontFamily: fonts.semibold,
-    color: colors.ink,
-    letterSpacing: -0.2,
-    lineHeight: 24,
-    fontSize: 18,
-  },
-  displayTiny: {
-    fontFamily: fonts.semibold,
-    color: colors.ink,
-    letterSpacing: -0.1,
-    lineHeight: 20,
-    fontSize: 15,
-  },
-  kicker: {
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    letterSpacing: 0.2,
-    color: colors.inkMuted,
-  },
-  body: {
-    fontFamily: fonts.regular,
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.inkMuted,
-  },
-  bodySmall: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.inkMuted,
-  },
-  label: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.inkMuted,
-  },
-  button: {
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-    letterSpacing: 0,
-  },
-};
 
 export const MAX_CONTENT_WIDTH = layout.maxWidth;

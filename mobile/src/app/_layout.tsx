@@ -8,11 +8,12 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/lib/auth";
 import { DataProvider } from "@/lib/data";
-import { colors } from "@/theme";
+import { ThemeProvider, useTheme } from "@/lib/theme";
 import "@/lib/webStyles";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -27,19 +28,37 @@ export default function RootLayout() {
     Inter_700Bold,
   });
 
-  useEffect(() => {
-    if (fontesCarregadas || erroFontes) {
-      SplashScreen.hideAsync().catch(() => undefined);
-    }
-  }, [fontesCarregadas, erroFontes]);
-
   if (!fontesCarregadas && !erroFontes) {
     return null;
   }
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ThemeProvider>
+          <AppShell />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
+  );
+}
+
+function AppShell() {
+  const { carregado, colors, modo } = useTheme();
+
+  useEffect(() => {
+    if (carregado) {
+      SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [carregado]);
+
+  if (!carregado) {
+    return null;
+  }
+
+  return (
+    <>
+      <StatusBar style={modo === "dark" ? "light" : "dark"} />
       <AuthProvider>
         <DataProvider>
           <Stack
@@ -59,6 +78,6 @@ export default function RootLayout() {
           </Stack>
         </DataProvider>
       </AuthProvider>
-    </SafeAreaProvider>
+    </>
   );
 }

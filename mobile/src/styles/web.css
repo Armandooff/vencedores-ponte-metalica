@@ -1,15 +1,17 @@
 [role="button"]:focus-visible,
 [role="link"]:focus-visible,
 [role="tab"]:focus-visible,
+[role="radio"]:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #b33d00 !important;
+  outline: 2px solid #ff6b18 !important;
   outline-offset: 2px !important;
 }
 
 [role="button"]:focus:not(:focus-visible),
 [role="link"]:focus:not(:focus-visible),
 [role="tab"]:focus:not(:focus-visible),
+[role="radio"]:focus:not(:focus-visible),
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none !important;

@@ -20,9 +20,12 @@ import TrilhaResumo from "@/components/TrilhaResumo";
 import { rotuloCategoriaOuPendente, rotuloStatus } from "@/lib/categorias";
 import { useDados } from "@/lib/data";
 import { hojeISO, primeiroNome } from "@/lib/format";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export default function Inicio() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { atleta } = useAuth();
   const {
     eventos,
@@ -129,7 +132,8 @@ export default function Inicio() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   cabecalho: {
     gap: 5,
     marginTop: 2,
@@ -184,4 +188,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.inkMuted,
   },
-});
+  });

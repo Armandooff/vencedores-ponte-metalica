@@ -1,3 +1,5 @@
+import { router, useIsFocused, usePathname } from "expo-router";
+import { useRef } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Platform,
@@ -8,8 +10,14 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import {
+  GestureDetector,
+  usePanGesture,
+} from "react-native-gesture-handler";
 
-import { colors, layout } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { abaVizinha, indiceDaRota } from "@/lib/tabs";
+import { layout, type Cores } from "@/theme";
 
 export function Screen({
   children,
@@ -27,20 +35,57 @@ export function Screen({
   keyboard?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const focado = useIsFocused();
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const base = [styles.conteudo, contentStyle];
+  const deslocamento = useRef(0);
+  const ativado = useRef(false);
+  const temAba = indiceDaRota(pathname) >= 0;
 
-  if (!scroll) {
-    return (
-      <View style={[styles.tela, { paddingTop: insets.top }]}>
-        <View style={[styles.limitador, { paddingBottom: insets.bottom }, base]}>
-          {children}
-        </View>
+  const swipe = usePanGesture({
+    enabled: temAba,
+    activeOffsetX: [-18, 18],
+    failOffsetY: [-16, 16],
+    runOnJS: true,
+    onBegin: () => {
+      deslocamento.current = 0;
+      ativado.current = false;
+    },
+    onActivate: () => {
+      ativado.current = true;
+    },
+    onUpdate: (evento) => {
+      deslocamento.current = evento.translationX;
+    },
+    onFinalize: () => {
+      if (!ativado.current) return;
+      const dx = deslocamento.current;
+      if (Math.abs(dx) < 56) return;
+      const destino = abaVizinha(pathname, dx < 0 ? 1 : -1);
+      if (destino) {
+        router.navigate(destino.href);
+      }
+    },
+  });
+
+  const conteudo = !scroll ? (
+    <View
+      style={[styles.tela, { paddingTop: insets.top }]}
+      role={focado ? "main" : undefined}
+      aria-hidden={focado ? undefined : true}
+    >
+      <View style={[styles.limitador, { paddingBottom: insets.bottom }, base]}>
+        {children}
       </View>
-    );
-  }
-
-  return (
-    <View style={styles.tela}>
+    </View>
+  ) : (
+    <View
+      style={styles.tela}
+      role={focado ? "main" : undefined}
+      aria-hidden={focado ? undefined : true}
+    >
       <ScrollView
         contentContainerStyle={styles.scrollConteudo}
         keyboardShouldPersistTaps={keyboard ? "handled" : "never"}
@@ -53,7 +98,7 @@ export function Screen({
               onRefresh={onRefresh}
               tintColor={colors.sun700}
               colors={[colors.sun]}
-              progressBackgroundColor={colors.white}
+              progressBackgroundColor={colors.surface}
             />
           ) : undefined
         }
@@ -62,9 +107,8 @@ export function Screen({
           style={[
             styles.limitador,
             {
-              paddingTop:
-                Platform.OS === "web" ? 14 : insets.top + 8,
-              paddingBottom: 20 + insets.bottom,
+              paddingTop: Platform.OS === "web" ? 14 : insets.top + 8,
+              paddingBottom: 20 + insets.bottom + 78,
             },
             base,
           ]}
@@ -74,24 +118,27 @@ export function Screen({
       </ScrollView>
     </View>
   );
+
+  return <GestureDetector gesture={swipe}>{conteudo}</GestureDetector>;
 }
 
-const styles = StyleSheet.create({
-  tela: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollConteudo: {
-    flexGrow: 1,
-    alignItems: "stretch",
-  },
-  limitador: {
-    width: "100%",
-    maxWidth: layout.maxWidth,
-    alignSelf: "center",
-    paddingHorizontal: layout.padding,
-  },
-  conteudo: {
-    flexGrow: 1,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollConteudo: {
+      flexGrow: 1,
+      alignItems: "stretch",
+    },
+    limitador: {
+      width: "100%",
+      maxWidth: layout.maxWidth,
+      alignSelf: "center",
+      paddingHorizontal: layout.padding,
+    },
+    conteudo: {
+      flexGrow: 1,
+    },
+  });

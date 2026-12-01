@@ -1,13 +1,17 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useDados } from "@/lib/data";
+import { useEstilos, useTheme } from "@/lib/theme";
 import { TOTAL_FASES } from "@/lib/trilha";
-import { colors, fonts, radius, spacing } from "@/theme";
+import { fonts, radius, spacing, type Cores } from "@/theme";
+import { PressableFoco as Pressable } from "./ui/PressableFoco";
 
 export default function TrilhaResumo() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { fasesConcluidas, carregandoTrilha } = useDados();
   const concluidas = Math.min(fasesConcluidas.size, TOTAL_FASES);
   const progresso = TOTAL_FASES
@@ -53,7 +57,9 @@ export default function TrilhaResumo() {
             : `${concluidas} de ${TOTAL_FASES} fases concluídas`}
         </Text>
         <View style={styles.acao}>
-          <Text style={styles.acaoTexto}>{comecou ? "Continuar" : "Começar"}</Text>
+          <Text style={styles.acaoTexto}>
+            {comecou ? "Continuar" : "Começar"}
+          </Text>
           <Feather name="arrow-right" size={14} color={colors.sun} />
         </View>
       </View>
@@ -61,77 +67,80 @@ export default function TrilhaResumo() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    marginTop: spacing.xl,
-    borderRadius: radius.lg,
-    backgroundColor: colors.ink,
-    padding: spacing.xl,
-    gap: spacing.lg,
-  },
-  pressed: { opacity: 0.85 },
-  topo: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  icone: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.md,
-    backgroundColor: colors.whiteSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  textos: { flex: 1 },
-  kicker: {
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    color: colors.whiteMuted,
-  },
-  titulo: {
-    marginTop: 2,
-    fontFamily: fonts.semibold,
-    fontSize: 18,
-    color: colors.white,
-  },
-  contador: {
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    color: colors.sun,
-  },
-  trilho: {
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.whiteSoft,
-    overflow: "hidden",
-  },
-  preenchimento: {
-    height: "100%",
-    borderRadius: radius.pill,
-    backgroundColor: colors.sun,
-  },
-  rodape: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  ajuda: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.whiteMuted,
-  },
-  acao: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  acaoTexto: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.sun,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    card: {
+      marginTop: spacing.xl,
+      borderRadius: radius.lg,
+      backgroundColor: colors.brandInk,
+      borderWidth: 1,
+      borderColor: colors.whiteSoft,
+      padding: spacing.xl,
+      gap: spacing.lg,
+    },
+    pressed: { opacity: 0.85 },
+    topo: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+    },
+    icone: {
+      width: 34,
+      height: 34,
+      borderRadius: radius.md,
+      backgroundColor: colors.whiteSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    textos: { flex: 1 },
+    kicker: {
+      fontFamily: fonts.semibold,
+      fontSize: 10,
+      letterSpacing: 1.4,
+      color: colors.whiteMuted,
+    },
+    titulo: {
+      marginTop: 2,
+      fontFamily: fonts.semibold,
+      fontSize: 18,
+      color: colors.white,
+    },
+    contador: {
+      fontFamily: fonts.bold,
+      fontSize: 17,
+      color: colors.sun,
+    },
+    trilho: {
+      height: 6,
+      borderRadius: radius.pill,
+      backgroundColor: colors.whiteSoft,
+      overflow: "hidden",
+    },
+    preenchimento: {
+      height: "100%",
+      borderRadius: radius.pill,
+      backgroundColor: colors.sun,
+    },
+    rodape: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: spacing.sm,
+    },
+    ajuda: {
+      flex: 1,
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      color: colors.whiteMuted,
+    },
+    acao: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+    },
+    acaoTexto: {
+      fontFamily: fonts.semibold,
+      fontSize: 13,
+      color: colors.sun,
+    },
+  });

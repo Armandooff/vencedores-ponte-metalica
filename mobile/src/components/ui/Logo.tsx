@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export function Logo({
   variant = "dark",
@@ -11,6 +12,8 @@ export function Logo({
   size?: "sm" | "md" | "lg";
 }) {
   const escuro = variant === "dark";
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const dimensoes = size === "sm" ? 26 : size === "lg" ? 40 : 30;
   const titulo = size === "lg" ? 18 : size === "sm" ? 13 : 15;
   const subtitulo = size === "lg" ? 8 : 7;
@@ -53,24 +56,25 @@ export function Logo({
   );
 }
 
-const styles = StyleSheet.create({
-  linha: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  textos: {
-    justifyContent: "center",
-  },
-  titulo: {
-    fontFamily: fonts.display,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-  },
-  subtitulo: {
-    fontFamily: fonts.bold,
-    letterSpacing: 1.25,
-    textTransform: "uppercase",
-    marginTop: 1,
-  },
-});
+const criarEstilos = (_colors: Cores) =>
+  StyleSheet.create({
+    linha: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    textos: {
+      justifyContent: "center",
+    },
+    titulo: {
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+      letterSpacing: 0.4,
+    },
+    subtitulo: {
+      fontFamily: fonts.bold,
+      letterSpacing: 1.25,
+      textTransform: "uppercase",
+      marginTop: 1,
+    },
+  });

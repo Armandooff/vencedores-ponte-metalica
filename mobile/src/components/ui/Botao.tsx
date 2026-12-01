@@ -9,7 +9,8 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, radius, type Cores } from "@/theme";
 import { PressableFoco as Pressable } from "./PressableFoco";
 
 export type BotaoVariante =
@@ -35,47 +36,49 @@ type Props = {
   testID?: string;
 };
 
-const ESTILOS: Record<
+function criarVariantes(colors: Cores): Record<
   BotaoVariante,
   { fundo: string; borda: string; texto: string; icone: string }
-> = {
-  primary: {
-    fundo: colors.sun,
-    borda: colors.sun,
-    texto: colors.ink,
-    icone: colors.ink,
-  },
-  secondary: {
-    fundo: colors.white,
-    borda: colors.lineStrong,
-    texto: colors.ink,
-    icone: colors.ink,
-  },
-  dark: {
-    fundo: colors.ink,
-    borda: colors.ink,
-    texto: colors.white,
-    icone: colors.sun,
-  },
-  ghost: {
-    fundo: "transparent",
-    borda: colors.line,
-    texto: colors.ink,
-    icone: colors.ink,
-  },
-  success: {
-    fundo: colors.successBg,
-    borda: colors.successLine,
-    texto: colors.success,
-    icone: colors.success,
-  },
-  dangerGhost: {
-    fundo: "transparent",
-    borda: colors.dangerLine,
-    texto: colors.danger,
-    icone: colors.danger,
-  },
-};
+> {
+  return {
+    primary: {
+      fundo: colors.sun,
+      borda: colors.sun,
+      texto: colors.onSun,
+      icone: colors.onSun,
+    },
+    secondary: {
+      fundo: colors.surface,
+      borda: colors.lineStrong,
+      texto: colors.ink,
+      icone: colors.ink,
+    },
+    dark: {
+      fundo: colors.brandInk,
+      borda: colors.brandInk,
+      texto: colors.white,
+      icone: colors.sun,
+    },
+    ghost: {
+      fundo: "transparent",
+      borda: colors.line,
+      texto: colors.ink,
+      icone: colors.ink,
+    },
+    success: {
+      fundo: colors.successBg,
+      borda: colors.successLine,
+      texto: colors.success,
+      icone: colors.success,
+    },
+    dangerGhost: {
+      fundo: "transparent",
+      borda: colors.dangerLine,
+      texto: colors.danger,
+      icone: colors.danger,
+    },
+  };
+}
 
 export function Botao({
   children,
@@ -91,7 +94,9 @@ export function Botao({
   style,
   testID,
 }: Props) {
-  const cores = ESTILOS[variant];
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+  const cores = criarVariantes(colors)[variant];
   const inativo = disabled || loading;
   const rotulo =
     accessibilityLabel ??
@@ -137,30 +142,31 @@ export function Botao({
   );
 }
 
-const styles = StyleSheet.create({
-  botao: {
-    minHeight: 46,
-    minWidth: 44,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  larguraTotal: {
-    width: "100%",
-  },
-  conteudo: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-  },
-  texto: {
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-    letterSpacing: 0,
-    textAlign: "center",
-  },
-});
+const criarEstilos = (_colors: Cores) =>
+  StyleSheet.create({
+    botao: {
+      minHeight: 46,
+      minWidth: 44,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    larguraTotal: {
+      width: "100%",
+    },
+    conteudo: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 7,
+    },
+    texto: {
+      fontFamily: fonts.semibold,
+      fontSize: 14,
+      letterSpacing: 0,
+      textAlign: "center",
+    },
+  });

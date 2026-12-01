@@ -19,9 +19,12 @@ import { Screen } from "@/components/ui/Screen";
 import { TopBar } from "@/components/ui/TopBar";
 import { useDados } from "@/lib/data";
 import { NOTICIAS_SITE_URL } from "@/lib/supabase";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export default function Noticias() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const {
     noticias,
     carregandoNoticias,
@@ -84,7 +87,8 @@ export default function Noticias() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   avisoArea: {
     marginBottom: 10,
   },
@@ -106,7 +110,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255,107,24,0.10)",
+    backgroundColor: colors.sunSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -133,4 +137,4 @@ const styles = StyleSheet.create({
   pressionado: {
     opacity: 0.65,
   },
-});
+  });

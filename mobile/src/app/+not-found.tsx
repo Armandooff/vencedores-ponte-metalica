@@ -3,11 +3,14 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Botao } from "@/components/ui/Botao";
 import { Logo } from "@/components/ui/Logo";
-import { colors, fonts } from "@/theme";
+import { useEstilos } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export default function NaoEncontrado() {
+  const styles = useEstilos(criarEstilos);
+
   return (
-    <View style={styles.tela}>
+    <View style={styles.tela} role="main">
       <Logo size="md" />
       <Text style={styles.codigo}>404</Text>
       <Text style={styles.titulo} accessibilityRole="header">
@@ -27,7 +30,8 @@ export default function NaoEncontrado() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   tela: {
     flex: 1,
     backgroundColor: colors.background,
@@ -59,4 +63,4 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     marginBottom: 6,
   },
-});
+  });

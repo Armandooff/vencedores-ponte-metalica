@@ -2,7 +2,8 @@ import Feather from "@expo/vector-icons/Feather";
 import type { ComponentProps } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, radius, type Cores } from "@/theme";
 import { Botao } from "./Botao";
 import { Card } from "./Card";
 import { Logo } from "./Logo";
@@ -14,6 +15,9 @@ export function LoadingState({
   mensagem?: string;
   compacto?: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+
   return (
     <View
       style={[styles.centro, compacto && styles.centroCompacto]}
@@ -35,6 +39,9 @@ export function ErrorState({
   mensagem: string;
   onRetry?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+
   return (
     <Card style={styles.estadoCard}>
       <View style={styles.iconeErro}>
@@ -70,6 +77,9 @@ export function EmptyState({
   acaoLabel?: string;
   onAcao?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+
   return (
     <Card style={styles.estadoCard}>
       <View style={styles.iconeVazio}>
@@ -99,6 +109,8 @@ export function AvisoInline({
   tone?: "info" | "success" | "error";
   children: React.ReactNode;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const cores =
     tone === "success"
       ? {
@@ -115,7 +127,7 @@ export function AvisoInline({
             icone: "alert-circle" as const,
           }
         : {
-            fundo: colors.surface,
+            fundo: colors.surfaceMuted,
             borda: colors.line,
             texto: colors.inkMuted,
             icone: "info" as const,
@@ -135,7 +147,14 @@ export function AvisoInline({
   );
 }
 
-export function BrandLoading({ mensagem = "Carregando..." }: { mensagem?: string }) {
+export function BrandLoading({
+  mensagem = "Carregando...",
+}: {
+  mensagem?: string;
+}) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+
   return (
     <View style={styles.marcaFundo}>
       <Logo variant="light" size="md" />
@@ -149,90 +168,91 @@ export function BrandLoading({ mensagem = "Carregando..." }: { mensagem?: string
   );
 }
 
-const styles = StyleSheet.create({
-  centro: {
-    paddingVertical: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  centroCompacto: {
-    paddingVertical: 16,
-  },
-  carregando: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.inkMuted,
-  },
-  estadoCard: {
-    alignItems: "center",
-    paddingVertical: 18,
-    paddingHorizontal: 14,
-    gap: 5,
-  },
-  iconeErro: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.dangerBg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconeVazio: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,107,24,0.11)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  estadoTitulo: {
-    fontFamily: fonts.semibold,
-    fontSize: 15,
-    lineHeight: 20,
-    color: colors.ink,
-    textAlign: "center",
-  },
-  estadoTexto: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.inkMuted,
-    textAlign: "center",
-    maxWidth: 320,
-  },
-  estadoBotao: {
-    marginTop: 6,
-  },
-  aviso: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-  },
-  avisoTexto: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  marcaFundo: {
-    flex: 1,
-    backgroundColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  marcaSpinner: {
-    marginTop: 16,
-  },
-  marcaMensagem: {
-    marginTop: 8,
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.whiteMuted,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    centro: {
+      paddingVertical: 28,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+    },
+    centroCompacto: {
+      paddingVertical: 16,
+    },
+    carregando: {
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      color: colors.inkMuted,
+    },
+    estadoCard: {
+      alignItems: "center",
+      paddingVertical: 18,
+      paddingHorizontal: 14,
+      gap: 5,
+    },
+    iconeErro: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.dangerBg,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    iconeVazio: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.sunSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    estadoTitulo: {
+      fontFamily: fonts.semibold,
+      fontSize: 15,
+      lineHeight: 20,
+      color: colors.ink,
+      textAlign: "center",
+    },
+    estadoTexto: {
+      fontFamily: fonts.regular,
+      fontSize: 12,
+      lineHeight: 18,
+      color: colors.inkMuted,
+      textAlign: "center",
+      maxWidth: 320,
+    },
+    estadoBotao: {
+      marginTop: 6,
+    },
+    aviso: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      borderWidth: 1,
+      borderRadius: radius.md,
+      paddingHorizontal: 10,
+      paddingVertical: 9,
+    },
+    avisoTexto: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      lineHeight: 18,
+    },
+    marcaFundo: {
+      flex: 1,
+      backgroundColor: colors.brandInk,
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "hidden",
+    },
+    marcaSpinner: {
+      marginTop: 16,
+    },
+    marcaMensagem: {
+      marginTop: 8,
+      fontFamily: fonts.medium,
+      fontSize: 11,
+      color: colors.whiteMuted,
+    },
+  });

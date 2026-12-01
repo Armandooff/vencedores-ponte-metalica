@@ -15,11 +15,14 @@ import { Screen } from "@/components/ui/Screen";
 import { TopBar } from "@/components/ui/TopBar";
 import { useDados } from "@/lib/data";
 import { hojeISO } from "@/lib/format";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 type Filtro = "proximos" | "encerrados";
 
 export default function Agenda() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const {
     eventos,
     carregandoAgenda,
@@ -57,6 +60,7 @@ export default function Agenda() {
           onPress={() => setFiltro("proximos")}
           accessibilityRole="tab"
           accessibilityState={{ selected: filtro === "proximos" }}
+          aria-selected={filtro === "proximos"}
           accessibilityLabel={`Próximos ${proximos.length}`}
           style={({ pressed }) => [
             styles.segmento,
@@ -86,6 +90,7 @@ export default function Agenda() {
           onPress={() => setFiltro("encerrados")}
           accessibilityRole="tab"
           accessibilityState={{ selected: filtro === "encerrados" }}
+          aria-selected={filtro === "encerrados"}
           accessibilityLabel={`Encerrados ${encerrados.length}`}
           style={({ pressed }) => [
             styles.segmento,
@@ -154,7 +159,8 @@ export default function Agenda() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   segmentado: {
     flexDirection: "row",
     backgroundColor: colors.surfaceMuted,
@@ -233,4 +239,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.inkMuted,
   },
-});
+  });

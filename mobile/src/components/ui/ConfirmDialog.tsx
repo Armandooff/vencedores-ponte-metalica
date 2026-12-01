@@ -1,6 +1,7 @@
 import { Modal, StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts } from "@/theme";
+import { useEstilos } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 import { Botao } from "./Botao";
 import { PressableFoco as Pressable } from "./PressableFoco";
 
@@ -25,6 +26,8 @@ export function ConfirmDialog({
   onConfirmar: () => void;
   onCancelar: () => void;
 }) {
+  const styles = useEstilos(criarEstilos);
+
   return (
     <Modal
       visible={visivel}
@@ -42,11 +45,7 @@ export function ConfirmDialog({
           accessibilityRole="button"
           accessibilityLabel="Fechar diálogo"
         />
-        <View
-          style={styles.card}
-          accessibilityViewIsModal
-          accessibilityRole="alert"
-        >
+        <View style={styles.card}>
           <Text style={styles.titulo}>{titulo}</Text>
           <Text style={styles.mensagem}>{mensagem}</Text>
           <View style={styles.acoes}>
@@ -75,48 +74,51 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
-  fundo: {
-    flex: 1,
-    backgroundColor: "rgba(10, 10, 11, 0.62)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 22,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 360,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 18,
-    gap: 7,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.22,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 10,
-  },
-  titulo: {
-    fontFamily: fonts.semibold,
-    fontSize: 17,
-    lineHeight: 23,
-    letterSpacing: -0.2,
-    color: colors.ink,
-  },
-  mensagem: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.inkMuted,
-    marginBottom: 8,
-  },
-  acoes: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 6,
-    flexWrap: "wrap",
-  },
-  botao: {
-    minWidth: 108,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    fundo: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.66)",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 22,
+    },
+    card: {
+      width: "100%",
+      maxWidth: 360,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 18,
+      gap: 7,
+      borderWidth: 1,
+      borderColor: colors.line,
+      shadowColor: colors.brandInk,
+      shadowOpacity: 0.3,
+      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 12 },
+      elevation: 10,
+    },
+    titulo: {
+      fontFamily: fonts.semibold,
+      fontSize: 17,
+      lineHeight: 23,
+      letterSpacing: -0.2,
+      color: colors.ink,
+    },
+    mensagem: {
+      fontFamily: fonts.regular,
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.inkMuted,
+      marginBottom: 8,
+    },
+    acoes: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      gap: 6,
+      flexWrap: "wrap",
+    },
+    botao: {
+      minWidth: 108,
+    },
+  });

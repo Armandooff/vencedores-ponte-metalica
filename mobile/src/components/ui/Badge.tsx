@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, radius, type Cores } from "@/theme";
 
 export type TomBadge =
   | "neutral"
@@ -11,53 +12,55 @@ export type TomBadge =
   | "danger"
   | "sky";
 
-const TONS: Record<
+function criarTons(colors: Cores): Record<
   TomBadge,
   { fundo: string; borda: string; texto: string; ponto: string }
-> = {
-  neutral: {
-    fundo: colors.surface,
-    borda: colors.line,
-    texto: colors.inkMuted,
-    ponto: colors.inkSoft,
-  },
-  sun: {
-    fundo: colors.sun,
-    borda: colors.sun,
-    texto: colors.ink,
-    ponto: colors.ink,
-  },
-  dark: {
-    fundo: colors.ink,
-    borda: colors.ink,
-    texto: colors.sun,
-    ponto: colors.sun,
-  },
-  success: {
-    fundo: colors.successBg,
-    borda: colors.successLine,
-    texto: colors.success,
-    ponto: colors.success,
-  },
-  warning: {
-    fundo: colors.warningBg,
-    borda: colors.warningLine,
-    texto: colors.warning,
-    ponto: colors.warning,
-  },
-  danger: {
-    fundo: colors.dangerBg,
-    borda: colors.dangerLine,
-    texto: colors.danger,
-    ponto: colors.danger,
-  },
-  sky: {
-    fundo: colors.skyBg,
-    borda: colors.skyLine,
-    texto: colors.sky,
-    ponto: colors.sky,
-  },
-};
+> {
+  return {
+    neutral: {
+      fundo: colors.surfaceMuted,
+      borda: colors.line,
+      texto: colors.inkMuted,
+      ponto: colors.inkSoft,
+    },
+    sun: {
+      fundo: colors.sun,
+      borda: colors.sun,
+      texto: colors.onSun,
+      ponto: colors.onSun,
+    },
+    dark: {
+      fundo: colors.brandInk,
+      borda: colors.brandInk,
+      texto: colors.sun,
+      ponto: colors.sun,
+    },
+    success: {
+      fundo: colors.successBg,
+      borda: colors.successLine,
+      texto: colors.success,
+      ponto: colors.success,
+    },
+    warning: {
+      fundo: colors.warningBg,
+      borda: colors.warningLine,
+      texto: colors.warning,
+      ponto: colors.warning,
+    },
+    danger: {
+      fundo: colors.dangerBg,
+      borda: colors.dangerLine,
+      texto: colors.danger,
+      ponto: colors.danger,
+    },
+    sky: {
+      fundo: colors.skyBg,
+      borda: colors.skyLine,
+      texto: colors.sky,
+      ponto: colors.sky,
+    },
+  };
+}
 
 export function Badge({
   children,
@@ -70,7 +73,9 @@ export function Badge({
   dot?: boolean;
   style?: React.ComponentProps<typeof View>["style"];
 }) {
-  const cores = TONS[tone];
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+  const cores = criarTons(colors)[tone];
 
   return (
     <View
@@ -109,26 +114,27 @@ export function tomDaCategoriaNoticia(categoria: string): TomBadge {
   }
 }
 
-const styles = StyleSheet.create({
-  badge: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-  },
-  ponto: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-  },
-  texto: {
-    fontFamily: fonts.semibold,
-    fontSize: 10.5,
-    lineHeight: 14,
-    letterSpacing: 0.1,
-  },
-});
+const criarEstilos = (_colors: Cores) =>
+  StyleSheet.create({
+    badge: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      paddingHorizontal: 7,
+      paddingVertical: 3,
+    },
+    ponto: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+    },
+    texto: {
+      fontFamily: fonts.semibold,
+      fontSize: 10.5,
+      lineHeight: 14,
+      letterSpacing: 0.1,
+    },
+  });

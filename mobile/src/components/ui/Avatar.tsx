@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { iniciais } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export function Avatar({
   nome,
@@ -18,6 +19,8 @@ export function Avatar({
   borda?: boolean;
 }) {
   const uri = urlImagem(foto);
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
@@ -61,21 +64,22 @@ export function Avatar({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  borda: {
-    borderWidth: 2,
-    borderColor: colors.white,
-  },
-  fallback: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  iniciais: {
-    fontFamily: fonts.bold,
-    letterSpacing: 0.6,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    base: {
+      overflow: "hidden",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    borda: {
+      borderWidth: 2,
+      borderColor: colors.surface,
+    },
+    fallback: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    iniciais: {
+      fontFamily: fonts.bold,
+      letterSpacing: 0.6,
+    },
+  });

@@ -18,10 +18,13 @@ import { useAuth } from "@/lib/auth";
 import { useDados } from "@/lib/data";
 import { formatarData } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
+import { useEstilos, useTheme } from "@/lib/theme";
 import type { Noticia } from "@/lib/types";
-import { colors, fonts, layout } from "@/theme";
+import { fonts, layout, type Cores } from "@/theme";
 
 export default function NoticiaDetalhe() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { atleta, estado } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { noticias, carregandoNoticias, buscarNoticia } = useDados();
@@ -92,7 +95,7 @@ export default function NoticiaDetalhe() {
   const imagem = noticia ? urlImagem(noticia.imagem) : null;
 
   return (
-    <View style={styles.tela}>
+    <View style={styles.tela} role="main">
       <View
         style={[
           styles.barra,
@@ -181,7 +184,8 @@ export default function NoticiaDetalhe() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   tela: {
     flex: 1,
     backgroundColor: colors.background,
@@ -276,4 +280,4 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.inkMuted,
   },
-});
+  });

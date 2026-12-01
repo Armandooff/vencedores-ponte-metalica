@@ -1,6 +1,5 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Redirect } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
 import { useRef, useState, type ComponentRef } from "react";
 import {
@@ -22,17 +21,20 @@ import { Logo } from "@/components/ui/Logo";
 import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { useAuth } from "@/lib/auth";
 import { AJUDA_URL, CADASTRO_URL, SITE_URL } from "@/lib/supabase";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, shadowCard, type Cores } from "@/theme";
 
 async function abrirNoNavegador(url: string) {
   await WebBrowser.openBrowserAsync(url).catch(() => undefined);
 }
 
 export default function Login() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { atleta, estado, aviso, entrar, limparAviso } = useAuth();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const largo = width >= 900;
+  const largo = width >= 720;
   const senhaRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -72,8 +74,7 @@ export default function Login() {
   const ehAdmin = aviso?.codigo === "admin";
 
   return (
-    <View style={styles.tela}>
-      <StatusBar style="dark" />
+    <View style={styles.tela} role="main">
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -174,7 +175,9 @@ export default function Login() {
                   />
                   <View style={styles.alertaTextoArea}>
                     {ehAdmin ? (
-                      <Text style={styles.alertaTitulo}>Conta da coordenação</Text>
+                      <Text style={styles.alertaTitulo}>
+                        Conta da coordenação
+                      </Text>
                     ) : null}
                     <Text
                       style={[
@@ -248,7 +251,11 @@ export default function Login() {
                   pressed && styles.pressionado,
                 ]}
               >
-                <Feather name="help-circle" size={15} color={colors.inkMuted} />
+                <Feather
+                  name="help-circle"
+                  size={15}
+                  color={colors.inkMuted}
+                />
                 <Text style={styles.ajudaTexto}>Precisa de ajuda?</Text>
               </Pressable>
             </View>
@@ -259,134 +266,138 @@ export default function Login() {
   );
 }
 
-const styles = StyleSheet.create({
-  tela: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  flex: {
-    flex: 1,
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: "flex-start",
-    paddingHorizontal: 14,
-  },
-  painel: {
-    width: "100%",
-    maxWidth: 380,
-    alignSelf: "center",
-    gap: 18,
-  },
-  painelLargo: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 16,
-    padding: 24,
-    gap: 18,
-  },
-  cabecalho: {
-    gap: 2,
-  },
-  titulo: {
-    fontFamily: fonts.semibold,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.4,
-    color: colors.ink,
-  },
-  subtitulo: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.inkMuted,
-  },
-  formulario: {
-    gap: 12,
-  },
-  olho: {
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 22,
-  },
-  pressionado: {
-    opacity: 0.65,
-  },
-  alerta: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 10,
-  },
-  alertaErro: {
-    backgroundColor: colors.dangerBg,
-    borderColor: colors.dangerLine,
-  },
-  alertaAdmin: {
-    backgroundColor: colors.warningBg,
-    borderColor: colors.warningLine,
-  },
-  alertaIcone: {
-    marginTop: 1,
-  },
-  alertaTextoArea: {
-    flex: 1,
-    gap: 2,
-  },
-  alertaTitulo: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.warning,
-  },
-  alertaTexto: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  alertaLink: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    minHeight: 44,
-  },
-  alertaLinkTexto: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.warning,
-    textDecorationLine: "underline",
-  },
-  links: {
-    gap: 2,
-  },
-  linkLinha: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    minHeight: 44,
-    flexWrap: "wrap",
-  },
-  linkTexto: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.inkMuted,
-  },
-  linkAcao: {
-    fontFamily: fonts.semibold,
-    color: colors.sun700,
-  },
-  linkAjuda: {
-    justifyContent: "center",
-    gap: 6,
-  },
-  ajudaTexto: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    color: colors.inkMuted,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    flex: {
+      flex: 1,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: "center",
+      paddingHorizontal: 16,
+    },
+    painel: {
+      width: "100%",
+      maxWidth: 420,
+      alignSelf: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 24,
+      padding: 22,
+      gap: 20,
+      ...shadowCard,
+    },
+    painelLargo: {
+      maxWidth: 440,
+      padding: 30,
+      gap: 22,
+    },
+    cabecalho: {
+      gap: 3,
+    },
+    titulo: {
+      fontFamily: fonts.semibold,
+      fontSize: 28,
+      lineHeight: 34,
+      letterSpacing: -0.5,
+      color: colors.ink,
+    },
+    subtitulo: {
+      fontFamily: fonts.regular,
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.inkMuted,
+    },
+    formulario: {
+      gap: 14,
+    },
+    olho: {
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 22,
+    },
+    pressionado: {
+      opacity: 0.65,
+    },
+    alerta: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 10,
+    },
+    alertaErro: {
+      backgroundColor: colors.dangerBg,
+      borderColor: colors.dangerLine,
+    },
+    alertaAdmin: {
+      backgroundColor: colors.warningBg,
+      borderColor: colors.warningLine,
+    },
+    alertaIcone: {
+      marginTop: 1,
+    },
+    alertaTextoArea: {
+      flex: 1,
+      gap: 2,
+    },
+    alertaTitulo: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.warning,
+    },
+    alertaTexto: {
+      fontFamily: fonts.regular,
+      fontSize: 13,
+      lineHeight: 19,
+    },
+    alertaLink: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      minHeight: 44,
+    },
+    alertaLinkTexto: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.warning,
+      textDecorationLine: "underline",
+    },
+    links: {
+      gap: 0,
+    },
+    linkLinha: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      minHeight: 44,
+      flexWrap: "wrap",
+    },
+    linkTexto: {
+      fontFamily: fonts.regular,
+      fontSize: 13,
+      lineHeight: 19,
+      color: colors.inkMuted,
+    },
+    linkAcao: {
+      fontFamily: fonts.semibold,
+      color: colors.sun700,
+    },
+    linkAjuda: {
+      justifyContent: "center",
+      gap: 6,
+    },
+    ajudaTexto: {
+      fontFamily: fonts.medium,
+      fontSize: 13,
+      color: colors.inkMuted,
+    },
+  });

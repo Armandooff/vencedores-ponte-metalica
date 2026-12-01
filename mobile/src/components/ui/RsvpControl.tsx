@@ -8,7 +8,8 @@ import {
 } from "react-native";
 
 import { useDados } from "@/lib/data";
-import { colors, fonts, radius } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, radius, type Cores } from "@/theme";
 import { Botao } from "./Botao";
 import { PressableFoco as Pressable } from "./PressableFoco";
 
@@ -21,6 +22,8 @@ export function RsvpControl({
   eventoTitulo: string;
   confirmado: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { confirmarPresenca, cancelarPresenca } = useDados();
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -91,64 +94,65 @@ export function RsvpControl({
   );
 }
 
-const styles = StyleSheet.create({
-  area: {
-    gap: 8,
-    width: "100%",
-  },
-  confirmado: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.successBg,
-    borderWidth: 1,
-    borderColor: colors.successLine,
-    borderRadius: radius.sm,
-    paddingLeft: 12,
-    paddingRight: 6,
-    minHeight: 48,
-  },
-  confirmadoTexto: {
-    flex: 1,
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.success,
-  },
-  cancelar: {
-    minHeight: 44,
-    minWidth: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-  },
-  cancelarTexto: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.danger,
-    textDecorationLine: "underline",
-  },
-  pressionado: {
-    opacity: 0.6,
-  },
-  desativado: {
-    opacity: 0.5,
-  },
-  feedback: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 7,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.dangerLine,
-    backgroundColor: colors.dangerBg,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  feedbackTexto: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.danger,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    area: {
+      gap: 8,
+      width: "100%",
+    },
+    confirmado: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.successBg,
+      borderWidth: 1,
+      borderColor: colors.successLine,
+      borderRadius: radius.sm,
+      paddingLeft: 12,
+      paddingRight: 6,
+      minHeight: 48,
+    },
+    confirmadoTexto: {
+      flex: 1,
+      fontFamily: fonts.semibold,
+      fontSize: 13,
+      color: colors.success,
+    },
+    cancelar: {
+      minHeight: 44,
+      minWidth: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 8,
+    },
+    cancelarTexto: {
+      fontFamily: fonts.semibold,
+      fontSize: 12,
+      color: colors.danger,
+      textDecorationLine: "underline",
+    },
+    pressionado: {
+      opacity: 0.6,
+    },
+    desativado: {
+      opacity: 0.5,
+    },
+    feedback: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 7,
+      borderRadius: radius.sm,
+      borderWidth: 1,
+      borderColor: colors.dangerLine,
+      backgroundColor: colors.dangerBg,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+    },
+    feedbackTexto: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 11,
+      lineHeight: 16,
+      color: colors.danger,
+    },
+  });

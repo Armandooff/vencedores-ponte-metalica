@@ -29,7 +29,8 @@ import {
   proximaFase,
 } from "@/lib/trilha";
 import { TRILHA } from "@/lib/trilha";
-import { colors, fonts, layout } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, layout, type Cores } from "@/theme";
 
 function VideoPlaceholder({
   titulo,
@@ -40,6 +41,9 @@ function VideoPlaceholder({
   subtitulo: string;
   larguraTotal: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
+
   return (
     <View
       style={[styles.video, larguraTotal && styles.videoLargo]}
@@ -47,7 +51,7 @@ function VideoPlaceholder({
     >
       <View style={styles.videoTopo}>
         <View style={styles.videoPlay}>
-          <Feather name="play" size={18} color={colors.ink} />
+          <Feather name="play" size={18} color={colors.onSun} />
         </View>
         <View style={styles.videoSelo}>
           <Text style={styles.videoSeloTexto}>Vídeo em breve</Text>
@@ -62,6 +66,8 @@ function VideoPlaceholder({
 }
 
 export default function FaseTrilha() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { atleta, estado } = useAuth();
   const {
     fasesConcluidas,
@@ -119,7 +125,7 @@ export default function FaseTrilha() {
   };
 
   return (
-    <View style={styles.tela}>
+    <View style={styles.tela} role="main">
       <View
         style={[
           styles.barra,
@@ -317,7 +323,8 @@ export default function FaseTrilha() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   tela: {
     flex: 1,
     backgroundColor: colors.background,
@@ -414,9 +421,9 @@ const styles = StyleSheet.create({
     width: "100%",
     aspectRatio: 16 / 9,
     borderRadius: 12,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.brandInk,
     borderWidth: 1,
-    borderColor: colors.ink700,
+    borderColor: colors.lineStrong,
     padding: 12,
     justifyContent: "space-between",
     overflow: "hidden",
@@ -538,4 +545,4 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.inkMuted,
   },
-});
+  });

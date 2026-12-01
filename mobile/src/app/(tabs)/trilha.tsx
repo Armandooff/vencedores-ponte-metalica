@@ -16,9 +16,12 @@ import {
   faseAtual,
   faseEstaDesbloqueada,
 } from "@/lib/trilha";
-import { colors, fonts } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, type Cores } from "@/theme";
 
 export default function Trilha() {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const {
     fasesConcluidas,
     carregandoTrilha,
@@ -140,7 +143,11 @@ export default function Trilha() {
                       ]}
                     >
                       {concluida ? (
-                        <Feather name="check" size={15} color={colors.ink} />
+                        <Feather
+                          name="check"
+                          size={15}
+                          color={colors.onSun}
+                        />
                       ) : bloqueada ? (
                         <Feather
                           name="lock"
@@ -234,7 +241,8 @@ export default function Trilha() {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   aviso: {
     marginBottom: 10,
   },
@@ -397,4 +405,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-});
+  });

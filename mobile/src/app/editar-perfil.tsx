@@ -22,8 +22,9 @@ import { rotuloCategoriaOuPendente } from "@/lib/categorias";
 import { mensagemErroDados } from "@/lib/errors";
 import { formatarTelefoneParcial } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
+import { useEstilos, useTheme } from "@/lib/theme";
 import type { Atleta } from "@/lib/types";
-import { colors, fonts, layout } from "@/theme";
+import { fonts, layout, type Cores } from "@/theme";
 
 export default function EditarPerfil() {
   const { atleta, estado } = useAuth();
@@ -40,6 +41,8 @@ export default function EditarPerfil() {
 }
 
 function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
   const { recarregarAtleta } = useAuth();
   const insets = useSafeAreaInsets();
   const [telefone, setTelefone] = useState(atleta.telefone);
@@ -59,7 +62,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace("/(tabs)/perfil");
+      router.replace("/(tabs)/configuracoes");
     }
   };
 
@@ -107,7 +110,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
   };
 
   return (
-    <View style={styles.tela}>
+    <View style={styles.tela} role="main">
       <View
         style={[
           styles.barra,
@@ -118,7 +121,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
           <Pressable
             onPress={voltar}
             accessibilityRole="button"
-            accessibilityLabel="Voltar para o perfil"
+            accessibilityLabel="Voltar para configurações"
             hitSlop={8}
             style={({ pressed }) => [
               styles.voltar,
@@ -248,7 +251,8 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
   );
 }
 
-const styles = StyleSheet.create({
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
   tela: {
     flex: 1,
     backgroundColor: colors.background,
@@ -359,4 +363,4 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     textAlign: "center",
   },
-});
+  });

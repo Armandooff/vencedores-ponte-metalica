@@ -5,13 +5,16 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { formatarData } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
+import { useEstilos, useTheme } from "@/lib/theme";
 import type { Noticia } from "@/lib/types";
-import { colors, fonts } from "@/theme";
+import { fonts, type Cores } from "@/theme";
 import { PressableFoco as Pressable } from "./ui/PressableFoco";
 
 export function NoticiaCard({ noticia }: { noticia: Noticia }) {
   const imagem = urlImagem(noticia.imagem);
   const dataPublicacao = formatarData(noticia.publicadoEm);
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
 
   const abrir = () => {
     router.push({
@@ -65,70 +68,71 @@ export function NoticiaCard({ noticia }: { noticia: Noticia }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 8,
-    minHeight: 80,
-  },
-  pressionado: {
-    opacity: 0.82,
-  },
-  imagemArea: {
-    width: 64,
-    height: 64,
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: colors.surfaceMuted,
-  },
-  imagem: {
-    width: "100%",
-    height: "100%",
-  },
-  imagemVazia: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  conteudo: {
-    flex: 1,
-    gap: 3,
-  },
-  metaLinha: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  categoria: {
-    flexShrink: 1,
-    fontFamily: fonts.semibold,
-    fontSize: 11,
-    lineHeight: 15,
-    color: colors.sun700,
-  },
-  separador: {
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.inkSoft,
-  },
-  data: {
-    flexShrink: 1,
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    lineHeight: 15,
-    color: colors.inkMuted,
-  },
-  titulo: {
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-    lineHeight: 18,
-    letterSpacing: -0.1,
-    color: colors.ink,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: 8,
+      minHeight: 80,
+    },
+    pressionado: {
+      opacity: 0.82,
+    },
+    imagemArea: {
+      width: 64,
+      height: 64,
+      borderRadius: 8,
+      overflow: "hidden",
+      backgroundColor: colors.surfaceMuted,
+    },
+    imagem: {
+      width: "100%",
+      height: "100%",
+    },
+    imagemVazia: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    conteudo: {
+      flex: 1,
+      gap: 3,
+    },
+    metaLinha: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+    },
+    categoria: {
+      flexShrink: 1,
+      fontFamily: fonts.semibold,
+      fontSize: 11,
+      lineHeight: 15,
+      color: colors.sun700,
+    },
+    separador: {
+      fontFamily: fonts.regular,
+      fontSize: 11,
+      color: colors.inkSoft,
+    },
+    data: {
+      flexShrink: 1,
+      fontFamily: fonts.regular,
+      fontSize: 11,
+      lineHeight: 15,
+      color: colors.inkMuted,
+    },
+    titulo: {
+      fontFamily: fonts.semibold,
+      fontSize: 14,
+      lineHeight: 18,
+      letterSpacing: -0.1,
+      color: colors.ink,
+    },
+  });

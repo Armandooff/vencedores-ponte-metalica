@@ -13,7 +13,8 @@ import {
   type TextInputProps,
 } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { useEstilos, useTheme } from "@/lib/theme";
+import { fonts, radius, type Cores } from "@/theme";
 
 type InstanciaTextInput = ComponentRef<typeof TextInput>;
 
@@ -58,6 +59,8 @@ export function CampoTexto({
   | "maxLength"
 >) {
   const [focado, setFocado] = useState(false);
+  const { colors } = useTheme();
+  const styles = useEstilos(criarEstilos);
 
   return (
     <View style={styles.campo}>
@@ -87,7 +90,7 @@ export function CampoTexto({
           onBlur={() => setFocado(false)}
           placeholder={placeholder}
           placeholderTextColor={
-            dark ? "rgba(255,255,255,0.52)" : "rgba(10,10,11,0.58)"
+            dark ? colors.whiteMuted : colors.inkMuted
           }
           accessibilityLabel={label}
           accessibilityHint={accessibilityHint}
@@ -113,76 +116,77 @@ export function CampoTexto({
   );
 }
 
-const styles = StyleSheet.create({
-  campo: {
-    gap: 6,
-  },
-  label: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    letterSpacing: 0,
-    color: colors.inkMuted,
-  },
-  labelDark: {
-    color: colors.whiteMuted,
-  },
-  caixa: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 10,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    minHeight: 46,
-    gap: 8,
-  },
-  caixaClara: {
-    backgroundColor: colors.surface,
-    borderColor: colors.lineStrong,
-  },
-  caixaDark: {
-    backgroundColor: "rgba(255,255,255,0.055)",
-    borderColor: "rgba(255,255,255,0.16)",
-  },
-  caixaFocada: {
-    borderColor: colors.sun700,
-  },
-  caixaErro: {
-    borderColor: colors.danger,
-  },
-  caixaMultiline: {
-    alignItems: "flex-start",
-    minHeight: 112,
-    paddingVertical: 9,
-  },
-  iconeMultiline: {
-    marginTop: 3,
-  },
-  input: {
-    flex: 1,
-    minHeight: 44,
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    color: colors.ink,
-    paddingVertical: 9,
-  },
-  inputDark: {
-    color: colors.white,
-  },
-  inputMultiline: {
-    minHeight: 94,
-    lineHeight: 20,
-  },
-  inputComBotao: {
-    paddingRight: 0,
-  },
-  direita: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  erro: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.danger,
-  },
-});
+const criarEstilos = (colors: Cores) =>
+  StyleSheet.create({
+    campo: {
+      gap: 6,
+    },
+    label: {
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      letterSpacing: 0,
+      color: colors.inkMuted,
+    },
+    labelDark: {
+      color: colors.whiteMuted,
+    },
+    caixa: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderRadius: 10,
+      borderWidth: 1,
+      paddingHorizontal: 10,
+      minHeight: 46,
+      gap: 8,
+    },
+    caixaClara: {
+      backgroundColor: colors.surface,
+      borderColor: colors.lineStrong,
+    },
+    caixaDark: {
+      backgroundColor: colors.whiteSoft,
+      borderColor: colors.lineStrong,
+    },
+    caixaFocada: {
+      borderColor: colors.sun700,
+    },
+    caixaErro: {
+      borderColor: colors.danger,
+    },
+    caixaMultiline: {
+      alignItems: "flex-start",
+      minHeight: 112,
+      paddingVertical: 9,
+    },
+    iconeMultiline: {
+      marginTop: 3,
+    },
+    input: {
+      flex: 1,
+      minHeight: 44,
+      fontFamily: fonts.regular,
+      fontSize: 14,
+      color: colors.ink,
+      paddingVertical: 9,
+    },
+    inputDark: {
+      color: colors.white,
+    },
+    inputMultiline: {
+      minHeight: 94,
+      lineHeight: 20,
+    },
+    inputComBotao: {
+      paddingRight: 0,
+    },
+    direita: {
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    erro: {
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      lineHeight: 17,
+      color: colors.danger,
+    },
+  });
