@@ -12,6 +12,7 @@ import { categoriaValida } from "./categorias";
 import { mensagemErroDados } from "./errors";
 import { useAuth } from "./auth";
 import { supabase } from "./supabase";
+import { buscarFase, faseEstaDesbloqueada } from "./trilha";
 import type { CategoriaAtleta, Evento, Noticia } from "./types";
 
 type ResultadoAcao = { ok: true } | { ok: false; erro: string };
@@ -29,6 +30,11 @@ type ContextoDados = {
   confirmarPresenca: (eventoId: string) => Promise<ResultadoAcao>;
   cancelarPresenca: (eventoId: string) => Promise<ResultadoAcao>;
   buscarNoticia: (id: string) => Promise<Noticia | null>;
+  fasesConcluidas: Set<string>;
+  carregandoTrilha: boolean;
+  erroTrilha: string | null;
+  recarregarTrilha: () => Promise<void>;
+  concluirFase: (faseId: string) => Promise<ResultadoAcao>;
 };
 
 const Contexto = createContext<ContextoDados | null>(null);
@@ -80,6 +86,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [carregandoNoticias, setCarregandoNoticias] = useState(true);
   const [erroAgenda, setErroAgenda] = useState<string | null>(null);
   const [erroNoticias, setErroNoticias] = useState<string | null>(null);
+  const [fasesConcluidas, setFasesConcluidas] = useState<Set<string>>(
+    new Set(),
+  );
+  const [carregandoTrilha, setCarregandoTrilha] = useState(true);
+  const [erroTrilha, setErroTrilha] = useState<string | null>(null);
+  const [progressoCarregado, setProgressoCarregado] = useState(false);
 
   const atletaId = atleta?.id ?? null;
 
@@ -164,21 +176,58 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setCarregandoNoticias(false);
   }, []);
 
+  const buscarTrilha = useCallback(
+    async (mostrarCarregamento: boolean) => {
+      if (!atletaId) return;
+      if (mostrarCarregamento) setCarregandoTrilha(true);
+
+      const { data, error } = await supabase
+        .from("progresso_manobras")
+        .select("fase_id")
+        .eq("atleta_id", atletaId);
+
+      if (error) {
+        console.error("[Supabase] buscar trilha:", error.message);
+        setErroTrilha(mensagemErroDados(error));
+        setProgressoCarregado(false);
+      } else {
+        setFasesConcluidas(
+          new Set(
+            (data ?? []).map((registro) =>
+              texto((registro as Registro).fase_id),
+            ),
+          ),
+        );
+        setErroTrilha(null);
+        setProgressoCarregado(true);
+      }
+
+      setCarregandoTrilha(false);
+    },
+    [atletaId],
+  );
+
   useEffect(() => {
     if (!atletaId) {
       setEventos([]);
       setNoticias([]);
       setConfirmados(new Set());
+      setFasesConcluidas(new Set());
       setCarregandoAgenda(false);
       setCarregandoNoticias(false);
+      setCarregandoTrilha(false);
+      setErroTrilha(null);
+      setProgressoCarregado(false);
       return;
     }
 
     setCarregandoAgenda(true);
     setCarregandoNoticias(true);
+    setCarregandoTrilha(true);
     void buscarAgenda(true);
     void buscarNoticias(true);
-  }, [atletaId, buscarAgenda, buscarNoticias]);
+    void buscarTrilha(true);
+  }, [atletaId, buscarAgenda, buscarNoticias, buscarTrilha]);
 
   const recarregarAgenda = useCallback(async () => {
     await buscarAgenda(false);
@@ -187,6 +236,58 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const recarregarNoticias = useCallback(async () => {
     await buscarNoticias(false);
   }, [buscarNoticias]);
+
+  const recarregarTrilha = useCallback(async () => {
+    await buscarTrilha(false);
+  }, [buscarTrilha]);
+
+  const concluirFase = useCallback(
+    async (faseId: string): Promise<ResultadoAcao> => {
+      if (!atletaId) {
+        return { ok: false, erro: "Sua sessão expirou. Entre novamente." };
+      }
+      if (!progressoCarregado) {
+        return {
+          ok: false,
+          erro: "Não foi possível carregar seu progresso. Tente novamente.",
+        };
+      }
+
+      const fase = buscarFase(faseId);
+      if (!fase) {
+        return { ok: false, erro: "Fase não encontrada." };
+      }
+      if (fasesConcluidas.has(faseId)) {
+        return { ok: true };
+      }
+      if (!faseEstaDesbloqueada(faseId, fasesConcluidas)) {
+        return {
+          ok: false,
+          erro: "Conclua a fase anterior para desbloquear esta fase.",
+        };
+      }
+
+      const { error } = await supabase
+        .from("progresso_manobras")
+        .insert({ atleta_id: atletaId, fase_id: faseId });
+
+      if (error && error.code !== "23505") {
+        console.error("[Supabase] concluir fase:", error.message);
+        return {
+          ok: false,
+          erro: "Não foi possível salvar o progresso. Tente novamente.",
+        };
+      }
+
+      setFasesConcluidas((anteriores) => {
+        const proximas = new Set(anteriores);
+        proximas.add(faseId);
+        return proximas;
+      });
+      return { ok: true };
+    },
+    [atletaId, fasesConcluidas, progressoCarregado],
+  );
 
   const confirmarPresenca = useCallback(
     async (eventoId: string): Promise<ResultadoAcao> => {
@@ -282,6 +383,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
       confirmarPresenca,
       cancelarPresenca,
       buscarNoticia,
+      fasesConcluidas,
+      carregandoTrilha,
+      erroTrilha,
+      recarregarTrilha,
+      concluirFase,
     }),
     [
       eventos,
@@ -296,6 +402,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
       confirmarPresenca,
       cancelarPresenca,
       buscarNoticia,
+      fasesConcluidas,
+      carregandoTrilha,
+      erroTrilha,
+      recarregarTrilha,
+      concluirFase,
     ],
   );
 

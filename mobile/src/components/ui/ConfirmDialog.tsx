@@ -1,13 +1,8 @@
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 
 import { colors, fonts } from "@/theme";
 import { Botao } from "./Botao";
+import { PressableFoco as Pressable } from "./PressableFoco";
 
 export function ConfirmDialog({
   visivel,
@@ -90,11 +85,11 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    maxWidth: 380,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    padding: 20,
-    gap: 8,
+    maxWidth: 360,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 18,
+    gap: 7,
     shadowColor: colors.ink,
     shadowOpacity: 0.22,
     shadowRadius: 24,
@@ -103,8 +98,8 @@ const styles = StyleSheet.create({
   },
   titulo: {
     fontFamily: fonts.semibold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 23,
     letterSpacing: -0.2,
     color: colors.ink,
   },
@@ -118,7 +113,7 @@ const styles = StyleSheet.create({
   acoes: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    gap: 8,
+    gap: 6,
     flexWrap: "wrap",
   },
   botao: {

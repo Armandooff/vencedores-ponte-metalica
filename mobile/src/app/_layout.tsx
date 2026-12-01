@@ -13,6 +13,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/lib/auth";
 import { DataProvider } from "@/lib/data";
 import { colors } from "@/theme";
+import "@/lib/webStyles";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 SplashScreen.setOptions({ duration: 320, fade: true });
@@ -44,7 +45,7 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: colors.cream },
+              contentStyle: { backgroundColor: colors.background },
               animation: "slide_from_right",
             }}
           >
@@ -52,6 +53,7 @@ export default function RootLayout() {
             <Stack.Screen name="login" options={{ animation: "fade" }} />
             <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
             <Stack.Screen name="noticia/[id]" />
+            <Stack.Screen name="trilha/[id]" />
             <Stack.Screen name="editar-perfil" />
             <Stack.Screen name="+not-found" options={{ animation: "fade" }} />
           </Stack>

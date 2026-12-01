@@ -21,13 +21,13 @@ export function PageHeader({
 
 const styles = StyleSheet.create({
   area: {
-    marginTop: 4,
-    marginBottom: 16,
+    marginTop: 2,
+    marginBottom: 12,
   },
   titulo: {
     fontFamily: fonts.semibold,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.3,
     color: colors.ink,
   },

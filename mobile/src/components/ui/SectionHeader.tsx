@@ -1,7 +1,8 @@
 import Feather from "@expo/vector-icons/Feather";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { colors, fonts } from "@/theme";
+import { PressableFoco as Pressable } from "./PressableFoco";
 
 export function SectionHeader({
   titulo,
@@ -38,14 +39,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
-    marginBottom: 10,
+    gap: 10,
+    marginBottom: 8,
   },
   titulo: {
     flex: 1,
     fontFamily: fonts.semibold,
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 20,
     color: colors.ink,
     letterSpacing: -0.15,
   },

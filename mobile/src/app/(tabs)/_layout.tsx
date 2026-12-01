@@ -31,12 +31,12 @@ export default function TabsLayout() {
         },
         tabBarLabelPosition: "below-icon",
         tabBarStyle: {
-          backgroundColor: colors.cream50,
-          borderTopColor: colors.inkLine,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.line,
           borderTopWidth: 1,
-          height: Platform.OS === "web" ? 58 : undefined,
-          paddingTop: 6,
-          paddingBottom: Platform.OS === "web" ? 6 : undefined,
+          height: Platform.OS === "web" ? 56 : undefined,
+          paddingTop: 5,
+          paddingBottom: Platform.OS === "web" ? 5 : undefined,
           ...(Platform.OS === "web"
             ? {
                 width: "100%",
@@ -49,7 +49,7 @@ export default function TabsLayout() {
           minHeight: 48,
         },
         sceneStyle: {
-          backgroundColor: colors.cream,
+          backgroundColor: colors.background,
         },
       }}
     >
@@ -90,6 +90,16 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "Perfil",
           tabBarIcon: ({ color, size }) => (
             <Feather name="user" size={size - 2} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="trilha"
+        options={{
+          title: "Trilha",
+          tabBarAccessibilityLabel: "Trilha",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="map" size={size - 2} color={color as string} />
           ),
         }}
       />

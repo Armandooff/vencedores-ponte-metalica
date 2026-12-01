@@ -88,30 +88,30 @@ export function EventCard({ evento }: { evento: Evento }) {
 
 const styles = StyleSheet.create({
   card: {
-    padding: 14,
-    gap: 12,
+    padding: 12,
+    gap: 10,
   },
   cardEncerrado: {
-    backgroundColor: colors.cream50,
+    backgroundColor: colors.surfaceMuted,
     shadowOpacity: 0,
     elevation: 0,
   },
   topo: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
+    gap: 10,
   },
   data: {
-    width: 56,
-    minHeight: 66,
-    borderRadius: 12,
-    backgroundColor: colors.cream200,
+    width: 52,
+    minHeight: 60,
+    borderRadius: 10,
+    backgroundColor: colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   dataEncerrada: {
-    backgroundColor: colors.cream100,
+    backgroundColor: colors.surfaceMuted,
   },
   semana: {
     fontFamily: fonts.semibold,
@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
   },
   dia: {
     fontFamily: fonts.semibold,
-    fontSize: 21,
-    lineHeight: 25,
+    fontSize: 20,
+    lineHeight: 24,
     letterSpacing: -0.3,
   },
   mes: {
@@ -131,13 +131,13 @@ const styles = StyleSheet.create({
   },
   informacoes: {
     flex: 1,
-    gap: 5,
+    gap: 4,
     paddingTop: 1,
   },
   titulo: {
     fontFamily: fonts.semibold,
-    fontSize: 16,
-    lineHeight: 21,
+    fontSize: 15,
+    lineHeight: 20,
     letterSpacing: -0.15,
     color: colors.ink,
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   acao: {
     borderTopWidth: 1,
-    borderTopColor: colors.inkLine,
-    paddingTop: 12,
+    borderTopColor: colors.line,
+    paddingTop: 10,
   },
 });

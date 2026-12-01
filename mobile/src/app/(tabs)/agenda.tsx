@@ -1,7 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,7 @@ import {
 import { EventCard } from "@/components/EventCard";
 import { AvisoInline, ErrorState, LoadingState } from "@/components/ui/Estados";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { Screen } from "@/components/ui/Screen";
 import { TopBar } from "@/components/ui/TopBar";
 import { useDados } from "@/lib/data";
@@ -157,11 +157,11 @@ export default function Agenda() {
 const styles = StyleSheet.create({
   segmentado: {
     flexDirection: "row",
-    backgroundColor: colors.cream200,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: 12,
     padding: 3,
     gap: 3,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   segmento: {
     flex: 1,
@@ -169,14 +169,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: 9,
     paddingHorizontal: 10,
   },
   segmentoAtivo: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.inkLine,
+    borderColor: colors.line,
   },
   pressionado: {
     opacity: 0.75,
@@ -200,10 +200,10 @@ const styles = StyleSheet.create({
     color: colors.sun700,
   },
   avisoArea: {
-    marginBottom: 12,
+    marginBottom: 10,
   },
   lista: {
-    gap: 12,
+    gap: 10,
   },
   listaLarga: {
     flexDirection: "row",
@@ -219,14 +219,14 @@ const styles = StyleSheet.create({
   vazio: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    backgroundColor: colors.white,
+    gap: 8,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.inkLine,
-    borderRadius: 14,
-    minHeight: 64,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderColor: colors.line,
+    borderRadius: 12,
+    minHeight: 54,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   vazioTitulo: {
     fontFamily: fonts.medium,

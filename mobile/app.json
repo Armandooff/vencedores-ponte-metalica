@@ -14,7 +14,7 @@
     "android": {
       "package": "com.vencedorespontemetalica.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F6F0E6",
+        "backgroundColor": "#F7F7F8",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "softwareKeyboardLayoutMode": "resize",

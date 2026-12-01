@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +16,7 @@ import { Botao } from "@/components/ui/Botao";
 import { CampoTexto } from "@/components/ui/CampoTexto";
 import { Card } from "@/components/ui/Card";
 import { AvisoInline, BrandLoading } from "@/components/ui/Estados";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { useAuth } from "@/lib/auth";
 import { rotuloCategoriaOuPendente } from "@/lib/categorias";
 import { mensagemErroDados } from "@/lib/errors";
@@ -111,7 +111,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
       <View
         style={[
           styles.barra,
-          { paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 },
+          { paddingTop: Platform.OS === "web" ? 10 : insets.top + 6 },
         ]}
       >
         <View style={styles.barraConteudo}>
@@ -141,7 +141,7 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingBottom: insets.bottom + 28 },
+            { paddingBottom: insets.bottom + 20 },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -251,15 +251,15 @@ function FormularioEditarPerfil({ atleta }: { atleta: Atleta }) {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
   },
   barra: {
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: colors.inkLine,
+    borderBottomColor: colors.line,
     paddingBottom: 8,
   },
   barraConteudo: {
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   },
   barraTitulo: {
     fontFamily: fonts.semibold,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.ink,
   },
   barraEspaco: {
@@ -295,16 +295,16 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     width: "100%",
-    maxWidth: 720,
+    maxWidth: 680,
     alignSelf: "center",
     paddingHorizontal: layout.padding,
-    paddingTop: 16,
-    gap: 16,
+    paddingTop: 10,
+    gap: 12,
   },
   identidade: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
+    gap: 10,
     paddingHorizontal: 2,
   },
   identidadeTexto: {
@@ -324,8 +324,8 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   formCard: {
-    gap: 16,
-    padding: 16,
+    gap: 12,
+    padding: 14,
   },
   campoHistoria: {
     gap: 2,

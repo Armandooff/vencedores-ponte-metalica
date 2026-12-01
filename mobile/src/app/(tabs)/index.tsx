@@ -16,6 +16,7 @@ import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { TopBar } from "@/components/ui/TopBar";
 import { useAuth } from "@/lib/auth";
+import TrilhaResumo from "@/components/TrilhaResumo";
 import { rotuloCategoriaOuPendente, rotuloStatus } from "@/lib/categorias";
 import { useDados } from "@/lib/data";
 import { hojeISO, primeiroNome } from "@/lib/format";
@@ -123,38 +124,39 @@ export default function Inicio() {
           )}
         </View>
       </View>
+      <TrilhaResumo />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   cabecalho: {
-    gap: 9,
-    marginTop: 4,
+    gap: 5,
+    marginTop: 2,
   },
   ola: {
     fontFamily: fonts.semibold,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.4,
     color: colors.ink,
   },
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: 5,
   },
   aviso: {
-    marginTop: 14,
+    marginTop: 10,
   },
   grade: {
-    marginTop: 20,
-    gap: 24,
+    marginTop: 14,
+    gap: 16,
   },
   gradeLarga: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 28,
+    gap: 20,
   },
   coluna: {
     minWidth: 0,
@@ -163,19 +165,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listaNoticias: {
-    gap: 10,
+    gap: 8,
   },
   vazio: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    backgroundColor: colors.white,
+    gap: 8,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.inkLine,
-    borderRadius: 14,
-    minHeight: 64,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderColor: colors.line,
+    borderRadius: 12,
+    minHeight: 54,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   vazioTitulo: {
     fontFamily: fonts.medium,

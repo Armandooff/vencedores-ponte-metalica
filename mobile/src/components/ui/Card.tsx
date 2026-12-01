@@ -29,13 +29,13 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     padding: spacing.lg,
   },
   light: {
-    backgroundColor: colors.white,
-    borderColor: colors.inkLine,
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
     ...shadowCard,
   },
   dark: {

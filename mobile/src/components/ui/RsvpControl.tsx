@@ -2,7 +2,6 @@ import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,7 @@ import {
 import { useDados } from "@/lib/data";
 import { colors, fonts, radius } from "@/theme";
 import { Botao } from "./Botao";
+import { PressableFoco as Pressable } from "./PressableFoco";
 
 export function RsvpControl({
   eventoId,

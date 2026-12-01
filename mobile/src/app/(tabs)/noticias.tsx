@@ -1,7 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,6 +14,7 @@ import {
   LoadingState,
 } from "@/components/ui/Estados";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { Screen } from "@/components/ui/Screen";
 import { TopBar } from "@/components/ui/TopBar";
 import { useDados } from "@/lib/data";
@@ -86,34 +86,34 @@ export default function Noticias() {
 
 const styles = StyleSheet.create({
   avisoArea: {
-    marginBottom: 12,
+    marginBottom: 10,
   },
   lista: {
-    gap: 10,
+    gap: 8,
   },
   vazio: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.inkLine,
-    borderRadius: 14,
-    paddingVertical: 30,
-    paddingHorizontal: 20,
-    gap: 8,
+    borderColor: colors.line,
+    borderRadius: 12,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    gap: 6,
   },
   vazioIcone: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: "rgba(255,107,24,0.10)",
     alignItems: "center",
     justifyContent: "center",
   },
   vazioTitulo: {
     fontFamily: fonts.semibold,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
     textAlign: "center",
   },

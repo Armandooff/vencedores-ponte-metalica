@@ -6,7 +6,6 @@ import { useRef, useState, type ComponentRef } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,6 +19,7 @@ import { Botao } from "@/components/ui/Botao";
 import { CampoTexto } from "@/components/ui/CampoTexto";
 import { BrandLoading } from "@/components/ui/Estados";
 import { Logo } from "@/components/ui/Logo";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { useAuth } from "@/lib/auth";
 import { AJUDA_URL, CADASTRO_URL, SITE_URL } from "@/lib/supabase";
 import { colors, fonts } from "@/theme";
@@ -82,8 +82,8 @@ export default function Login() {
           contentContainerStyle={[
             styles.scroll,
             {
-              paddingTop: insets.top + 24,
-              paddingBottom: insets.bottom + 24,
+              paddingTop: insets.top + 16,
+              paddingBottom: insets.bottom + 16,
             },
           ]}
           keyboardShouldPersistTaps="handled"
@@ -262,48 +262,48 @@ export default function Login() {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
   },
   scroll: {
     flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 20,
+    justifyContent: "flex-start",
+    paddingHorizontal: 14,
   },
   painel: {
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 380,
     alignSelf: "center",
-    gap: 24,
+    gap: 18,
   },
   painelLargo: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.inkLine,
-    borderRadius: 20,
-    padding: 30,
-    gap: 22,
+    borderColor: colors.line,
+    borderRadius: 16,
+    padding: 24,
+    gap: 18,
   },
   cabecalho: {
-    gap: 4,
+    gap: 2,
   },
   titulo: {
     fontFamily: fonts.semibold,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 24,
+    lineHeight: 30,
     letterSpacing: -0.4,
     color: colors.ink,
   },
   subtitulo: {
     fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.inkMuted,
   },
   formulario: {
-    gap: 14,
+    gap: 12,
   },
   olho: {
     width: 44,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
     borderRadius: 12,
-    padding: 12,
+    padding: 10,
   },
   alertaErro: {
     backgroundColor: colors.dangerBg,

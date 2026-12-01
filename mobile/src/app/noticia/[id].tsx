@@ -4,7 +4,6 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Badge, tomDaCategoriaNoticia } from "@/components/ui/Badge";
 import { BrandLoading, ErrorState, LoadingState } from "@/components/ui/Estados";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { useAuth } from "@/lib/auth";
 import { useDados } from "@/lib/data";
 import { formatarData } from "@/lib/format";
@@ -96,7 +96,7 @@ export default function NoticiaDetalhe() {
       <View
         style={[
           styles.barra,
-          { paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 },
+          { paddingTop: Platform.OS === "web" ? 10 : insets.top + 6 },
         ]}
       >
         <View style={styles.barraConteudo}>
@@ -120,7 +120,7 @@ export default function NoticiaDetalhe() {
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
-          { paddingBottom: insets.bottom + 32 },
+          { paddingBottom: insets.bottom + 20 },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -184,17 +184,17 @@ export default function NoticiaDetalhe() {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
   },
   barra: {
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: colors.inkLine,
-    paddingBottom: 8,
+    borderBottomColor: colors.line,
+    paddingBottom: 6,
   },
   barraConteudo: {
     width: "100%",
-    maxWidth: 760,
+    maxWidth: 700,
     alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   },
   barraTitulo: {
     fontFamily: fonts.semibold,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.ink,
   },
   barraEspaco: {
@@ -225,10 +225,10 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     width: "100%",
-    maxWidth: 760,
+    maxWidth: 700,
     alignSelf: "center",
     paddingHorizontal: layout.padding,
-    paddingTop: 16,
+    paddingTop: 12,
   },
   artigo: {
     gap: 0,
@@ -236,22 +236,22 @@ const styles = StyleSheet.create({
   capa: {
     width: "100%",
     aspectRatio: 16 / 9,
-    borderRadius: 14,
-    backgroundColor: colors.cream200,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
   },
   capaVazia: {
     alignItems: "center",
     justifyContent: "center",
   },
   cabecalho: {
-    paddingTop: 16,
-    paddingBottom: 14,
-    gap: 8,
+    paddingTop: 12,
+    paddingBottom: 10,
+    gap: 6,
   },
   titulo: {
     fontFamily: fonts.semibold,
-    fontSize: 22,
-    lineHeight: 29,
+    fontSize: 20,
+    lineHeight: 27,
     letterSpacing: -0.3,
     color: colors.ink,
   },
@@ -262,18 +262,18 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   corpo: {
-    gap: 12,
+    gap: 10,
   },
   resumo: {
     fontFamily: fonts.medium,
-    fontSize: 15,
-    lineHeight: 23,
+    fontSize: 14,
+    lineHeight: 21,
     color: colors.ink,
   },
   paragrafo: {
     fontFamily: fonts.regular,
-    fontSize: 15,
-    lineHeight: 24,
+    fontSize: 14,
+    lineHeight: 22,
     color: colors.inkMuted,
   },
 });

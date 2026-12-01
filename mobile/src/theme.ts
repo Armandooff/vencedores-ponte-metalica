@@ -2,24 +2,24 @@ import { Platform, type TextStyle, type ViewStyle } from "react-native";
 
 /**
  * Identidade visual do projeto Vencedores da Ponte Metálica.
- * Ink = preto profundo, Sun = laranja do pôr do sol, Cream = areia.
+ * Ink = preto profundo, Sun = laranja do pôr do sol, Background = cinza muito claro, Surface = branco.
  */
 export const colors = {
   ink: "#0A0A0B",
   ink800: "#111114",
   ink700: "#1A1A1E",
-  inkLine: "rgba(10, 10, 11, 0.10)",
-  inkLineStrong: "rgba(10, 10, 11, 0.18)",
+  inkLine: "#E4E6EA",
+  inkLineStrong: "#CDD1D8",
   inkMuted: "rgba(10, 10, 11, 0.64)",
   inkSoft: "rgba(10, 10, 11, 0.58)",
   sun: "#FF6B18",
   sun400: "#FF8C42",
   sun700: "#B33D00",
-  cream: "#F6F0E6",
-  cream50: "#FBF8F2",
-  cream100: "#F6F0E6",
-  cream200: "#EBE1D1",
-  sand: "#D8C6AE",
+  background: "#F7F7F8",
+  surface: "#FFFFFF",
+  surfaceMuted: "#F1F2F4",
+  line: "#E4E6EA",
+  lineStrong: "#CDD1D8",
   white: "#FFFFFF",
   whiteMuted: "rgba(255, 255, 255, 0.62)",
   whiteSoft: "rgba(255, 255, 255, 0.12)",
@@ -46,26 +46,26 @@ export const fonts = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 26,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   pill: 999,
 } as const;
 
 export const spacing = {
   xs: 4,
   sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  section: 32,
+  md: 10,
+  lg: 14,
+  xl: 16,
+  xxl: 20,
+  section: 24,
 } as const;
 
 export const layout = {
-  maxWidth: 860,
-  padding: 16,
+  maxWidth: 780,
+  padding: 14,
 } as const;
 
 export const shadowCard: ViewStyle = Platform.select({
@@ -86,22 +86,22 @@ export const textStyles: Record<string, TextStyle> = {
     fontFamily: fonts.semibold,
     color: colors.ink,
     letterSpacing: -0.3,
-    lineHeight: 32,
-    fontSize: 24,
+    lineHeight: 28,
+    fontSize: 22,
   },
   displaySmall: {
     fontFamily: fonts.semibold,
     color: colors.ink,
     letterSpacing: -0.2,
-    lineHeight: 26,
-    fontSize: 20,
+    lineHeight: 24,
+    fontSize: 18,
   },
   displayTiny: {
     fontFamily: fonts.semibold,
     color: colors.ink,
     letterSpacing: -0.1,
-    lineHeight: 22,
-    fontSize: 16,
+    lineHeight: 20,
+    fontSize: 15,
   },
   kicker: {
     fontFamily: fonts.semibold,

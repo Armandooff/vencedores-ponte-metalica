@@ -113,6 +113,19 @@ create table if not exists public.confirmacoes_evento (
 create index if not exists confirmacoes_evento_atleta_idx
 on public.confirmacoes_evento (atleta_id);
 
+-- Progresso autodeclarado na trilha de manobras do app.
+create table if not exists public.progresso_manobras (
+  atleta_id text not null references public.atletas(id) on delete cascade,
+  fase_id text not null,
+  concluida_em timestamptz not null default now(),
+  primary key (atleta_id, fase_id)
+);
+
+create index if not exists progresso_manobras_atleta_idx
+on public.progresso_manobras (atleta_id);
+
+grant select, insert, update, delete on public.progresso_manobras to authenticated;
+
 -- A newsletter foi removida do produto. O drop mantém a migração idempotente
 -- em bancos que ainda tenham a tabela antiga.
 drop table if exists public.newsletter_inscritos;
@@ -214,6 +227,7 @@ alter table public.noticias enable row level security;
 alter table public.eventos enable row level security;
 alter table public.presencas enable row level security;
 alter table public.confirmacoes_evento enable row level security;
+alter table public.progresso_manobras enable row level security;
 
 -- profiles
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
@@ -370,6 +384,57 @@ using (
       and a.user_id = auth.uid()
   )
 );
+
+-- progresso_manobras: o atleta gerencia somente o próprio progresso;
+-- o admin gerencia todos os registros.
+drop policy if exists "progresso_manobras_select_own_or_admin"
+on public.progresso_manobras;
+create policy "progresso_manobras_select_own_or_admin"
+on public.progresso_manobras for select
+to authenticated
+using (
+  public.is_admin()
+  or exists (
+    select 1 from public.atletas a
+    where a.id = progresso_manobras.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
+drop policy if exists "progresso_manobras_insert_own"
+on public.progresso_manobras;
+create policy "progresso_manobras_insert_own"
+on public.progresso_manobras for insert
+to authenticated
+with check (
+  exists (
+    select 1 from public.atletas a
+    where a.id = progresso_manobras.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
+drop policy if exists "progresso_manobras_delete_own_or_admin"
+on public.progresso_manobras;
+create policy "progresso_manobras_delete_own_or_admin"
+on public.progresso_manobras for delete
+to authenticated
+using (
+  public.is_admin()
+  or exists (
+    select 1 from public.atletas a
+    where a.id = progresso_manobras.atleta_id
+      and a.user_id = auth.uid()
+  )
+);
+
+drop policy if exists "progresso_manobras_admin_all"
+on public.progresso_manobras;
+create policy "progresso_manobras_admin_all"
+on public.progresso_manobras for all
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
 
 -- ============================================================
 -- Storage para fotos de atletas

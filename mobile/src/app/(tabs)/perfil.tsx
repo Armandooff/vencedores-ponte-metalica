@@ -2,7 +2,6 @@ import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,6 +14,7 @@ import { Botao } from "@/components/ui/Botao";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PressableFoco as Pressable } from "@/components/ui/PressableFoco";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { TopBar } from "@/components/ui/TopBar";
@@ -190,16 +190,16 @@ export default function Perfil() {
 
 const styles = StyleSheet.create({
   grade: {
-    gap: 22,
+    gap: 16,
   },
   gradeLargo: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 28,
+    gap: 20,
   },
   coluna: {
     minWidth: 0,
-    gap: 18,
+    gap: 14,
   },
   colunaLarga: {
     flex: 1,
@@ -207,23 +207,23 @@ const styles = StyleSheet.create({
   identidade: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 11,
   },
   identidadeTexto: {
     flex: 1,
-    gap: 7,
+    gap: 5,
   },
   nome: {
     fontFamily: fonts.semibold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 23,
     letterSpacing: -0.2,
     color: colors.ink,
   },
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: 5,
   },
   secao: {
     gap: 0,
@@ -235,14 +235,14 @@ const styles = StyleSheet.create({
   infoLinha: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   infoIcone: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "rgba(255,107,24,0.10)",
     alignItems: "center",
     justifyContent: "center",
@@ -265,17 +265,17 @@ const styles = StyleSheet.create({
   },
   divisor: {
     height: 1,
-    backgroundColor: colors.inkLine,
-    marginLeft: 55,
+    backgroundColor: colors.line,
+    marginLeft: 49,
   },
   cardHistoria: {
-    minHeight: 120,
+    minHeight: 100,
     justifyContent: "center",
   },
   historia: {
     fontFamily: fonts.regular,
     fontSize: 14,
-    lineHeight: 22,
+    lineHeight: 21,
     color: colors.inkMuted,
   },
   historiaVazia: {

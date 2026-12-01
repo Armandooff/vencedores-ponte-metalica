@@ -1,12 +1,13 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { formatarData } from "@/lib/format";
 import { urlImagem } from "@/lib/images";
 import type { Noticia } from "@/lib/types";
 import { colors, fonts } from "@/theme";
+import { PressableFoco as Pressable } from "./ui/PressableFoco";
 
 export function NoticiaCard({ noticia }: { noticia: Noticia }) {
   const imagem = urlImagem(noticia.imagem);
@@ -68,23 +69,23 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    backgroundColor: colors.white,
-    borderRadius: 14,
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.inkLine,
-    padding: 10,
-    minHeight: 92,
+    borderColor: colors.line,
+    padding: 8,
+    minHeight: 80,
   },
   pressionado: {
     opacity: 0.82,
   },
   imagemArea: {
-    width: 76,
-    height: 76,
-    borderRadius: 10,
+    width: 64,
+    height: 64,
+    borderRadius: 8,
     overflow: "hidden",
-    backgroundColor: colors.cream200,
+    backgroundColor: colors.surfaceMuted,
   },
   imagem: {
     width: "100%",
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
   metaLinha: {
     flexDirection: "row",
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontFamily: fonts.semibold,
     fontSize: 14,
-    lineHeight: 19,
+    lineHeight: 18,
     letterSpacing: -0.1,
     color: colors.ink,
   },

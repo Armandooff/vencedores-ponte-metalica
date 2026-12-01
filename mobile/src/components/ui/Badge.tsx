@@ -16,8 +16,8 @@ const TONS: Record<
   { fundo: string; borda: string; texto: string; ponto: string }
 > = {
   neutral: {
-    fundo: colors.cream50,
-    borda: colors.inkLine,
+    fundo: colors.surface,
+    borda: colors.line,
     texto: colors.inkMuted,
     ponto: colors.inkSoft,
   },
@@ -117,18 +117,18 @@ const styles = StyleSheet.create({
     gap: 5,
     borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
   },
   ponto: {
-    width: 6,
-    height: 6,
+    width: 5,
+    height: 5,
     borderRadius: 3,
   },
   texto: {
     fontFamily: fonts.semibold,
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 10.5,
+    lineHeight: 14,
     letterSpacing: 0.1,
   },
 });

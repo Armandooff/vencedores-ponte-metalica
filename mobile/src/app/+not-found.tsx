@@ -30,7 +30,7 @@ export default function NaoEncontrado() {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,

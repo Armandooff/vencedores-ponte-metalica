@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
   },
   fallback: {
-    backgroundColor: colors.cream200,
+    backgroundColor: colors.surfaceMuted,
   },
   iniciais: {
     fontFamily: fonts.bold,

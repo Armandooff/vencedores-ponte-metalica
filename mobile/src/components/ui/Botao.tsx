@@ -2,7 +2,6 @@ import Feather from "@expo/vector-icons/Feather";
 import type { ComponentProps } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 
 import { colors, fonts, radius } from "@/theme";
+import { PressableFoco as Pressable } from "./PressableFoco";
 
 export type BotaoVariante =
   | "primary"
@@ -47,7 +47,7 @@ const ESTILOS: Record<
   },
   secondary: {
     fundo: colors.white,
-    borda: colors.inkLineStrong,
+    borda: colors.lineStrong,
     texto: colors.ink,
     icone: colors.ink,
   },
@@ -59,7 +59,7 @@ const ESTILOS: Record<
   },
   ghost: {
     fundo: "transparent",
-    borda: colors.inkLine,
+    borda: colors.line,
     texto: colors.ink,
     icone: colors.ink,
   },
@@ -139,12 +139,12 @@ export function Botao({
 
 const styles = StyleSheet.create({
   botao: {
-    minHeight: 48,
-    minWidth: 48,
+    minHeight: 46,
+    minWidth: 44,
     borderRadius: radius.md,
     borderWidth: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -63,8 +63,8 @@ export function Screen({
             styles.limitador,
             {
               paddingTop:
-                Platform.OS === "web" ? 22 : insets.top + 10,
-              paddingBottom: 28 + insets.bottom,
+                Platform.OS === "web" ? 14 : insets.top + 8,
+              paddingBottom: 20 + insets.bottom,
             },
             base,
           ]}
@@ -79,7 +79,7 @@ export function Screen({
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.background,
   },
   scrollConteudo: {
     flexGrow: 1,

@@ -129,15 +129,15 @@ const styles = StyleSheet.create({
   caixa: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 48,
-    gap: 9,
+    paddingHorizontal: 10,
+    minHeight: 46,
+    gap: 8,
   },
   caixaClara: {
-    backgroundColor: colors.white,
-    borderColor: colors.inkLineStrong,
+    backgroundColor: colors.surface,
+    borderColor: colors.lineStrong,
   },
   caixaDark: {
     backgroundColor: "rgba(255,255,255,0.055)",
@@ -151,26 +151,26 @@ const styles = StyleSheet.create({
   },
   caixaMultiline: {
     alignItems: "flex-start",
-    minHeight: 124,
-    paddingVertical: 10,
+    minHeight: 112,
+    paddingVertical: 9,
   },
   iconeMultiline: {
-    marginTop: 4,
+    marginTop: 3,
   },
   input: {
     flex: 1,
-    minHeight: 46,
+    minHeight: 44,
     fontFamily: fonts.regular,
-    fontSize: 15,
+    fontSize: 14,
     color: colors.ink,
-    paddingVertical: 11,
+    paddingVertical: 9,
   },
   inputDark: {
     color: colors.white,
   },
   inputMultiline: {
-    minHeight: 106,
-    lineHeight: 21,
+    minHeight: 94,
+    lineHeight: 20,
   },
   inputComBotao: {
     paddingRight: 0,

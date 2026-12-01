@@ -1,11 +1,12 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useAuth } from "@/lib/auth";
 import { iniciais } from "@/lib/format";
 import { colors } from "@/theme";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
+import { PressableFoco as Pressable } from "./PressableFoco";
 
 export function TopBar({ mostrarAvatar = true }: { mostrarAvatar?: boolean }) {
   const { atleta } = useAuth();
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 10,
+    marginBottom: 6,
   },
   avatar: {
     minWidth: 44,

@@ -14,6 +14,7 @@ Protótipo de aplicativo nativo do **Vencedores da Ponte Metálica**, construíd
 - **Início**: saudação, status da inscrição, categoria, próximo encontro com RSVP e últimas notícias.
 - **Agenda**: próximos e encerrados, local, data, hora e categorias; confirmação e cancelamento de presença em `confirmacoes_evento`; pull-to-refresh e estados de carregamento, erro e vazio.
 - **Notícias**: apenas publicadas, capa, detalhe e pull-to-refresh.
+- **Trilha**: percurso gamificado de 30 fases de bodyboard, com progressão sequencial em `progresso_manobras`, dois cards de vídeo placeholder por fase e autoavaliação. A próxima fase só é liberada após a conclusão da anterior; a autoavaliação não substitui a validação da coordenação.
 - **Perfil**: foto, nome, categoria, status, e-mail, telefone e história. Telefone e história podem ser atualizados pela RPC `atualizar_meu_perfil`, preservando a foto atual.
 - Conta da coordenação é recusada com uma mensagem específica; o acesso administrativo continua no site.
 
@@ -22,7 +23,7 @@ Protótipo de aplicativo nativo do **Vencedores da Ponte Metálica**, construíd
 - Node.js 20 ou superior (testado com Node 24).
 - npm.
 - [Expo Go](https://expo.dev/go) no celular para testar o app nativo, com a mesma rede do computador.
-- Um projeto Supabase com as tabelas `profiles`, `atletas`, `eventos`, `noticias` e `confirmacoes_evento`, além do bucket público `atletas`.
+- Um projeto Supabase com as tabelas `profiles`, `atletas`, `eventos`, `noticias`, `confirmacoes_evento` e `progresso_manobras`, além do bucket público `atletas`. A migração fica em `../supabase/schema.sql` e pode ser aplicada com `node scripts/migrate.mjs` na raiz do repositório.
 
 ## Como rodar
 
@@ -83,9 +84,10 @@ Os exports nativos acima geram os bundles JavaScript/Hermes das plataformas. Uma
 mobile/
   src/
     app/                     rotas do Expo Router
-      (tabs)/                Início, Agenda, Notícias e Perfil
+      (tabs)/                Início, Agenda, Notícias, Perfil e Trilha
       login.tsx              login do atleta
       noticia/[id].tsx       detalhe da notícia
+      trilha/[id].tsx        detalhe da fase da trilha
       editar-perfil.tsx      edição de telefone e história
     components/
       ui/                    Botao, Card, Badge, CampoTexto, estados etc.
@@ -93,12 +95,15 @@ mobile/
       NoticiaCard.tsx
     lib/
       auth.tsx               sessão, perfil e regras de acesso
-      data.tsx               agenda, notícias e RSVP
+      data.tsx               agenda, notícias, RSVP e progresso da trilha
+      trilha.ts              conteúdo e regras de progressão das 30 fases
       supabase.ts            cliente Supabase e storage seguro
       format.ts / categorias.ts / errors.ts
+    styles/web.css           foco visível no web
     theme.ts                 cores, fontes, espaçamento e sombras
   assets/images/             logo, ícone, splash e foto da comunidade
   docs/screenshots/          capturas do protótipo em 390 e 1440 px
+  docs/trilha-fontes.md      fontes usadas na pesquisa das manobras
   app.json                   nome, slug, scheme e ícones
   .env.example
 ```
@@ -110,10 +115,13 @@ mobile/
 - O RSVP é uma pré-confirmação para a coordenação; a presença oficial continua sendo registrada na chamada do evento.
 - A edição de perfil chama a RPC `atualizar_meu_perfil(p_telefone, p_historia, p_foto_url)` e reenvia a foto atual para não apagá-la.
 - Nome, e-mail, CPF, nascimento, categoria e responsáveis são somente leitura no app.
+- A trilha grava a autoavaliação em `progresso_manobras` e libera as fases em ordem. A RLS permite que o atleta leia, insira e apague apenas o próprio progresso; o admin gerencia todos.
 
 ## Limitações conhecidas
 
 - Sem push notifications, offline, upload de foto no app, recuperação de senha ou publicação em lojas.
 - A foto de perfil é exibida, mas a troca continua sendo feita pela coordenação.
+- Os cards de vídeo da trilha são placeholders “Vídeo em breve”; não há player, URLs ou mídia nesta versão.
+- A conclusão das fases é uma autoavaliação no protótipo e não é validada por professor ou coordenação.
 - O app é um protótipo de apresentação; os dados são os reais do projeto.
 - Pull-to-refresh foi implementado com `RefreshControl`; em Expo Web o gesto nativo não se aplica, mas as telas podem ser atualizadas pelo navegador.
