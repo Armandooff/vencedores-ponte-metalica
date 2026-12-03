@@ -4,10 +4,19 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
+import {
+  ehErroDeRede,
+  lerCache,
+  salvarCache,
+  type CacheAgenda,
+  type CacheNoticias,
+  type CacheTrilha,
+} from "./cache";
 import { categoriaValida } from "./categorias";
 import { mensagemErroDados } from "./errors";
 import { useAuth } from "./auth";
@@ -25,14 +34,19 @@ type ContextoDados = {
   carregandoNoticias: boolean;
   erroAgenda: string | null;
   erroNoticias: string | null;
+  offlineAgenda: boolean;
+  offlineNoticias: boolean;
+  offline: boolean;
   recarregarAgenda: () => Promise<void>;
   recarregarNoticias: () => Promise<void>;
+  recarregarTudo: () => Promise<void>;
   confirmarPresenca: (eventoId: string) => Promise<ResultadoAcao>;
   cancelarPresenca: (eventoId: string) => Promise<ResultadoAcao>;
   buscarNoticia: (id: string) => Promise<Noticia | null>;
   fasesConcluidas: Set<string>;
   carregandoTrilha: boolean;
   erroTrilha: string | null;
+  offlineTrilha: boolean;
   recarregarTrilha: () => Promise<void>;
   concluirFase: (faseId: string) => Promise<ResultadoAcao>;
 };
@@ -77,6 +91,24 @@ function mapearNoticia(registro: Registro): Noticia {
   };
 }
 
+function agendaValida(cache: CacheAgenda | null): cache is CacheAgenda {
+  return Boolean(
+    cache &&
+      Array.isArray(cache.eventos) &&
+      Array.isArray(cache.confirmados),
+  );
+}
+
+function noticiasValidas(
+  cache: CacheNoticias | null,
+): cache is CacheNoticias {
+  return Boolean(cache && Array.isArray(cache.noticias));
+}
+
+function trilhaValida(cache: CacheTrilha | null): cache is CacheTrilha {
+  return Boolean(cache && Array.isArray(cache.fases));
+}
+
 export function DataProvider({ children }: { children: ReactNode }) {
   const { atleta } = useAuth();
   const [eventos, setEventos] = useState<Evento[]>([]);
@@ -86,18 +118,59 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [carregandoNoticias, setCarregandoNoticias] = useState(true);
   const [erroAgenda, setErroAgenda] = useState<string | null>(null);
   const [erroNoticias, setErroNoticias] = useState<string | null>(null);
+  const [offlineAgenda, setOfflineAgenda] = useState(false);
+  const [offlineNoticias, setOfflineNoticias] = useState(false);
   const [fasesConcluidas, setFasesConcluidas] = useState<Set<string>>(
     new Set(),
   );
   const [carregandoTrilha, setCarregandoTrilha] = useState(true);
   const [erroTrilha, setErroTrilha] = useState<string | null>(null);
+  const [offlineTrilha, setOfflineTrilha] = useState(false);
   const [progressoCarregado, setProgressoCarregado] = useState(false);
 
+  const agendaCache = useRef<CacheAgenda | null>(null);
+  const noticiasCache = useRef<CacheNoticias | null>(null);
+  const trilhaCache = useRef<CacheTrilha | null>(null);
+
   const atletaId = atleta?.id ?? null;
+  const usuarioCacheId = atleta?.userId ?? atletaId;
+
+  const salvarAgendaCache = useCallback(
+    (eventosAtuais: Evento[], confirmadosAtuais: Set<string>) => {
+      if (!usuarioCacheId) return;
+      const dados: CacheAgenda = {
+        eventos: eventosAtuais,
+        confirmados: Array.from(confirmadosAtuais),
+      };
+      agendaCache.current = dados;
+      void salvarCache(usuarioCacheId, "agenda", dados);
+    },
+    [usuarioCacheId],
+  );
+
+  const salvarNoticiasCache = useCallback(
+    (noticiasAtuais: Noticia[]) => {
+      if (!usuarioCacheId) return;
+      const dados: CacheNoticias = { noticias: noticiasAtuais };
+      noticiasCache.current = dados;
+      void salvarCache(usuarioCacheId, "noticias", dados);
+    },
+    [usuarioCacheId],
+  );
+
+  const salvarTrilhaCache = useCallback(
+    (fasesAtuais: Set<string>) => {
+      if (!usuarioCacheId) return;
+      const dados: CacheTrilha = { fases: Array.from(fasesAtuais) };
+      trilhaCache.current = dados;
+      void salvarCache(usuarioCacheId, "trilha", dados);
+    },
+    [usuarioCacheId],
+  );
 
   const buscarAgenda = useCallback(
     async (mostrarCarregamento: boolean) => {
-      if (!atletaId) return;
+      if (!atletaId || !usuarioCacheId) return;
       if (mostrarCarregamento) setCarregandoAgenda(true);
 
       const [respostaEventos, respostaConfirmacoes] = await Promise.all([
@@ -113,72 +186,98 @@ export function DataProvider({ children }: { children: ReactNode }) {
           .eq("atleta_id", atletaId),
       ]);
 
-      if (respostaEventos.error) {
-        console.error(
-          "[Supabase] buscar eventos:",
-          respostaEventos.error.message,
-        );
-        setErroAgenda(mensagemErroDados(respostaEventos.error));
-      } else {
-        setEventos(
-          (respostaEventos.data ?? []).map((registro) =>
+      const eventosNovos = respostaEventos.error
+        ? null
+        : (respostaEventos.data ?? []).map((registro) =>
             mapearEvento(registro as Registro),
-          ),
-        );
-        setErroAgenda(
-          respostaConfirmacoes.error
-            ? mensagemErroDados(respostaConfirmacoes.error)
-            : null,
-        );
-      }
+          );
 
-      if (!respostaConfirmacoes.error) {
-        setConfirmados(
-          new Set(
+      const confirmadosNovos = respostaConfirmacoes.error
+        ? null
+        : new Set(
             (respostaConfirmacoes.data ?? []).map((registro) =>
               texto((registro as Registro).evento_id),
             ),
-          ),
-        );
+          );
+
+      if (eventosNovos) setEventos(eventosNovos);
+      if (confirmadosNovos) setConfirmados(confirmadosNovos);
+
+      const erro = respostaEventos.error ?? respostaConfirmacoes.error;
+
+      if (erro) {
+        const cache = agendaValida(agendaCache.current)
+          ? agendaCache.current
+          : null;
+
+        if (ehErroDeRede(erro) && cache) {
+          if (respostaEventos.error) setEventos(cache.eventos);
+          if (respostaConfirmacoes.error) {
+            setConfirmados(new Set(cache.confirmados));
+          }
+          setErroAgenda(null);
+          setOfflineAgenda(true);
+        } else {
+          console.error("[Supabase] buscar agenda:", erro.message);
+          setErroAgenda(mensagemErroDados(erro));
+          setOfflineAgenda(false);
+        }
       } else {
-        console.error(
-          "[Supabase] buscar confirmações:",
-          respostaConfirmacoes.error.message,
-        );
+        setErroAgenda(null);
+        setOfflineAgenda(false);
+        salvarAgendaCache(eventosNovos ?? [], confirmadosNovos ?? new Set());
       }
 
       setCarregandoAgenda(false);
     },
-    [atletaId],
+    [atletaId, salvarAgendaCache, usuarioCacheId],
   );
 
-  const buscarNoticias = useCallback(async (mostrarCarregamento: boolean) => {
-    if (mostrarCarregamento) setCarregandoNoticias(true);
+  const buscarNoticias = useCallback(
+    async (mostrarCarregamento: boolean) => {
+      if (!usuarioCacheId) return;
+      if (mostrarCarregamento) setCarregandoNoticias(true);
 
-    const { data, error } = await supabase
-      .from("noticias")
-      .select(
-        "id, titulo, resumo, conteudo, categoria, imagem, autor, publicada, destaque, publicado_em",
-      )
-      .eq("publicada", true)
-      .order("publicado_em", { ascending: false });
+      const { data, error } = await supabase
+        .from("noticias")
+        .select(
+          "id, titulo, resumo, conteudo, categoria, imagem, autor, publicada, destaque, publicado_em",
+        )
+        .eq("publicada", true)
+        .order("publicado_em", { ascending: false });
 
-    if (error) {
-      console.error("[Supabase] buscar notícias:", error.message);
-      setErroNoticias(mensagemErroDados(error));
-    } else {
-      setNoticias(
-        (data ?? []).map((registro) => mapearNoticia(registro as Registro)),
-      );
-      setErroNoticias(null);
-    }
+      if (error) {
+        const cache = noticiasValidas(noticiasCache.current)
+          ? noticiasCache.current
+          : null;
 
-    setCarregandoNoticias(false);
-  }, []);
+        if (ehErroDeRede(error) && cache) {
+          setNoticias(cache.noticias);
+          setErroNoticias(null);
+          setOfflineNoticias(true);
+        } else {
+          console.error("[Supabase] buscar notícias:", error.message);
+          setErroNoticias(mensagemErroDados(error));
+          setOfflineNoticias(false);
+        }
+      } else {
+        const noticiasNovas = (data ?? []).map((registro) =>
+          mapearNoticia(registro as Registro),
+        );
+        setNoticias(noticiasNovas);
+        setErroNoticias(null);
+        setOfflineNoticias(false);
+        salvarNoticiasCache(noticiasNovas);
+      }
+
+      setCarregandoNoticias(false);
+    },
+    [salvarNoticiasCache, usuarioCacheId],
+  );
 
   const buscarTrilha = useCallback(
     async (mostrarCarregamento: boolean) => {
-      if (!atletaId) return;
+      if (!atletaId || !usuarioCacheId) return;
       if (mostrarCarregamento) setCarregandoTrilha(true);
 
       const { data, error } = await supabase
@@ -187,28 +286,46 @@ export function DataProvider({ children }: { children: ReactNode }) {
         .eq("atleta_id", atletaId);
 
       if (error) {
-        console.error("[Supabase] buscar trilha:", error.message);
-        setErroTrilha(mensagemErroDados(error));
-        setProgressoCarregado(false);
+        const cache = trilhaValida(trilhaCache.current)
+          ? trilhaCache.current
+          : null;
+
+        if (ehErroDeRede(error) && cache) {
+          setFasesConcluidas(new Set(cache.fases));
+          setErroTrilha(null);
+          setOfflineTrilha(true);
+          setProgressoCarregado(true);
+        } else {
+          console.error("[Supabase] buscar trilha:", error.message);
+          setErroTrilha(mensagemErroDados(error));
+          setOfflineTrilha(false);
+          setProgressoCarregado(false);
+        }
       } else {
-        setFasesConcluidas(
-          new Set(
-            (data ?? []).map((registro) =>
-              texto((registro as Registro).fase_id),
-            ),
+        const fasesNovas = new Set(
+          (data ?? []).map((registro) =>
+            texto((registro as Registro).fase_id),
           ),
         );
+        setFasesConcluidas(fasesNovas);
         setErroTrilha(null);
+        setOfflineTrilha(false);
         setProgressoCarregado(true);
+        salvarTrilhaCache(fasesNovas);
       }
 
       setCarregandoTrilha(false);
     },
-    [atletaId],
+    [atletaId, salvarTrilhaCache, usuarioCacheId],
   );
 
   useEffect(() => {
-    if (!atletaId) {
+    let ativo = true;
+
+    if (!atletaId || !usuarioCacheId) {
+      agendaCache.current = null;
+      noticiasCache.current = null;
+      trilhaCache.current = null;
       setEventos([]);
       setNoticias([]);
       setConfirmados(new Set());
@@ -216,18 +333,88 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setCarregandoAgenda(false);
       setCarregandoNoticias(false);
       setCarregandoTrilha(false);
+      setErroAgenda(null);
+      setErroNoticias(null);
       setErroTrilha(null);
+      setOfflineAgenda(false);
+      setOfflineNoticias(false);
+      setOfflineTrilha(false);
       setProgressoCarregado(false);
       return;
     }
 
+    agendaCache.current = null;
+    noticiasCache.current = null;
+    trilhaCache.current = null;
+    setEventos([]);
+    setNoticias([]);
+    setConfirmados(new Set());
+    setFasesConcluidas(new Set());
+    setErroAgenda(null);
+    setErroNoticias(null);
+    setErroTrilha(null);
+    setOfflineAgenda(false);
+    setOfflineNoticias(false);
+    setOfflineTrilha(false);
+    setProgressoCarregado(false);
     setCarregandoAgenda(true);
     setCarregandoNoticias(true);
     setCarregandoTrilha(true);
-    void buscarAgenda(true);
-    void buscarNoticias(true);
-    void buscarTrilha(true);
-  }, [atletaId, buscarAgenda, buscarNoticias, buscarTrilha]);
+
+    const carregar = async () => {
+      const [agendaSalva, noticiasSalvas, trilhaSalva] = await Promise.all([
+        lerCache<CacheAgenda>(usuarioCacheId, "agenda"),
+        lerCache<CacheNoticias>(usuarioCacheId, "noticias"),
+        lerCache<CacheTrilha>(usuarioCacheId, "trilha"),
+      ]);
+
+      if (!ativo) return;
+
+      const agenda = agendaValida(agendaSalva) ? agendaSalva : null;
+      const noticiasLidas = noticiasValidas(noticiasSalvas)
+        ? noticiasSalvas
+        : null;
+      const trilha = trilhaValida(trilhaSalva) ? trilhaSalva : null;
+
+      if (agenda) {
+        agendaCache.current = agenda;
+        setEventos(agenda.eventos);
+        setConfirmados(new Set(agenda.confirmados));
+        setCarregandoAgenda(false);
+      }
+
+      if (noticiasLidas) {
+        noticiasCache.current = noticiasLidas;
+        setNoticias(noticiasLidas.noticias);
+        setCarregandoNoticias(false);
+      }
+
+      if (trilha) {
+        trilhaCache.current = trilha;
+        setFasesConcluidas(new Set(trilha.fases));
+        setProgressoCarregado(true);
+        setCarregandoTrilha(false);
+      }
+
+      await Promise.all([
+        buscarAgenda(!agenda),
+        buscarNoticias(!noticiasLidas),
+        buscarTrilha(!trilha),
+      ]);
+    };
+
+    void carregar();
+
+    return () => {
+      ativo = false;
+    };
+  }, [
+    atletaId,
+    buscarAgenda,
+    buscarNoticias,
+    buscarTrilha,
+    usuarioCacheId,
+  ]);
 
   const recarregarAgenda = useCallback(async () => {
     await buscarAgenda(false);
@@ -240,6 +427,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const recarregarTrilha = useCallback(async () => {
     await buscarTrilha(false);
   }, [buscarTrilha]);
+
+  const recarregarTudo = useCallback(async () => {
+    await Promise.all([
+      buscarAgenda(false),
+      buscarNoticias(false),
+      buscarTrilha(false),
+    ]);
+  }, [buscarAgenda, buscarNoticias, buscarTrilha]);
 
   const concluirFase = useCallback(
     async (faseId: string): Promise<ResultadoAcao> => {
@@ -279,14 +474,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      setFasesConcluidas((anteriores) => {
-        const proximas = new Set(anteriores);
-        proximas.add(faseId);
-        return proximas;
-      });
+      const proximas = new Set(fasesConcluidas);
+      proximas.add(faseId);
+      setFasesConcluidas(proximas);
+      salvarTrilhaCache(proximas);
       return { ok: true };
     },
-    [atletaId, fasesConcluidas, progressoCarregado],
+    [atletaId, fasesConcluidas, progressoCarregado, salvarTrilhaCache],
   );
 
   const confirmarPresenca = useCallback(
@@ -296,7 +490,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
 
       const anteriores = confirmados;
-      setConfirmados((atuais) => new Set(atuais).add(eventoId));
+      const proximos = new Set(anteriores);
+      proximos.add(eventoId);
+      setConfirmados(proximos);
 
       const { error } = await supabase
         .from("confirmacoes_evento")
@@ -308,9 +504,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
         return { ok: false, erro: mensagemErroDados(error) };
       }
 
+      salvarAgendaCache(eventos, proximos);
       return { ok: true };
     },
-    [atletaId, confirmados],
+    [atletaId, confirmados, eventos, salvarAgendaCache],
   );
 
   const cancelarPresenca = useCallback(
@@ -320,11 +517,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
 
       const anteriores = confirmados;
-      setConfirmados((atuais) => {
-        const proximos = new Set(atuais);
-        proximos.delete(eventoId);
-        return proximos;
-      });
+      const proximos = new Set(anteriores);
+      proximos.delete(eventoId);
+      setConfirmados(proximos);
 
       const { error } = await supabase
         .from("confirmacoes_evento")
@@ -338,9 +533,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
         return { ok: false, erro: mensagemErroDados(error) };
       }
 
+      salvarAgendaCache(eventos, proximos);
       return { ok: true };
     },
-    [atletaId, confirmados],
+    [atletaId, confirmados, eventos, salvarAgendaCache],
   );
 
   const buscarNoticia = useCallback(
@@ -369,6 +565,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [noticias],
   );
 
+  const offline = offlineAgenda || offlineNoticias || offlineTrilha;
+
   const valor = useMemo(
     () => ({
       eventos,
@@ -378,14 +576,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
       carregandoNoticias,
       erroAgenda,
       erroNoticias,
+      offlineAgenda,
+      offlineNoticias,
+      offline,
       recarregarAgenda,
       recarregarNoticias,
+      recarregarTudo,
       confirmarPresenca,
       cancelarPresenca,
       buscarNoticia,
       fasesConcluidas,
       carregandoTrilha,
       erroTrilha,
+      offlineTrilha,
       recarregarTrilha,
       concluirFase,
     }),
@@ -397,14 +600,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
       carregandoNoticias,
       erroAgenda,
       erroNoticias,
+      offlineAgenda,
+      offlineNoticias,
+      offline,
       recarregarAgenda,
       recarregarNoticias,
+      recarregarTudo,
       confirmarPresenca,
       cancelarPresenca,
       buscarNoticia,
       fasesConcluidas,
       carregandoTrilha,
       erroTrilha,
+      offlineTrilha,
       recarregarTrilha,
       concluirFase,
     ],

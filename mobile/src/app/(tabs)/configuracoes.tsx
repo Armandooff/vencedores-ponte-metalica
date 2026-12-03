@@ -240,6 +240,24 @@ export default function Configuracoes() {
 
           <Card flat style={styles.cardLinks}>
             <Pressable
+              onPress={() => router.push("/como-funciona")}
+              accessibilityRole="link"
+              accessibilityLabel="Ver como funciona o app"
+              style={({ pressed }) => [
+                styles.link,
+                pressed && styles.pressionado,
+              ]}
+            >
+              <Feather name="info" size={16} color={colors.sun700} />
+              <Text style={styles.linkTexto}>Como funciona</Text>
+              <Feather
+                name="chevron-right"
+                size={14}
+                color={colors.inkSoft}
+              />
+            </Pressable>
+            <View style={styles.linkDivisor} />
+            <Pressable
               onPress={abrirAjuda}
               accessibilityRole="link"
               accessibilityLabel="Abrir a central de ajuda"

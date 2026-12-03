@@ -74,6 +74,7 @@ function AppShell() {
             <Stack.Screen name="noticia/[id]" />
             <Stack.Screen name="trilha/[id]" />
             <Stack.Screen name="editar-perfil" />
+            <Stack.Screen name="como-funciona" />
             <Stack.Screen name="+not-found" options={{ animation: "fade" }} />
           </Stack>
         </DataProvider>

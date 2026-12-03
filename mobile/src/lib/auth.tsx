@@ -9,6 +9,13 @@ import {
 } from "react";
 import { AppState, Platform } from "react-native";
 
+import {
+  ehErroDeRede,
+  lerCache,
+  limparCacheUsuario,
+  salvarCache,
+  type CachePerfil,
+} from "./cache";
 import { categoriaValida } from "./categorias";
 import { mensagemErroAuth, mensagemErroDados } from "./errors";
 import { supabase } from "./supabase";
@@ -29,6 +36,7 @@ type ContextoAuth = {
   atleta: Atleta | null;
   estado: EstadoAuth;
   aviso: AvisoAuth;
+  offlinePerfil: boolean;
   entrar: (email: string, senha: string) => Promise<ResultadoLogin>;
   sair: () => Promise<void>;
   atualizarAtletaLocal: (atleta: Atleta) => void;
@@ -73,7 +81,7 @@ function mapearAtleta(registro: Registro): Atleta {
 }
 
 type ResultadoConta =
-  | { ok: true; atleta: Atleta }
+  | { ok: true; atleta: Atleta; offline?: boolean }
   | {
       ok: false;
       codigo: NonNullable<AvisoAuth>["codigo"];
@@ -88,6 +96,11 @@ async function resolverConta(userId: string): Promise<ResultadoConta> {
     .maybeSingle();
 
   if (erroPerfil) {
+    if (ehErroDeRede(erroPerfil)) {
+      const cache = await lerCache<CachePerfil>(userId, "perfil");
+      if (cache) return { ok: true, atleta: cache, offline: true };
+    }
+
     console.error("[Supabase] buscar perfil:", erroPerfil.message);
     return {
       ok: false,
@@ -129,6 +142,11 @@ async function resolverConta(userId: string): Promise<ResultadoConta> {
     .maybeSingle();
 
   if (erroAtleta) {
+    if (ehErroDeRede(erroAtleta)) {
+      const cache = await lerCache<CachePerfil>(userId, "perfil");
+      if (cache) return { ok: true, atleta: cache, offline: true };
+    }
+
     console.error("[Supabase] buscar atleta:", erroAtleta.message);
     return {
       ok: false,
@@ -153,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [atleta, setAtleta] = useState<Atleta | null>(null);
   const [estado, setEstado] = useState<EstadoAuth>("carregando");
   const [aviso, setAviso] = useState<AvisoAuth>(null);
+  const [offlinePerfil, setOfflinePerfil] = useState(false);
 
   const aplicarUsuario = useCallback(
     async (userId: string): Promise<ResultadoLogin> => {
@@ -163,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await supabase.auth.signOut().catch(() => undefined);
           setAtleta(null);
           setEstado("deslogado");
+          setOfflinePerfil(false);
           setAviso({ codigo: resultado.codigo, mensagem: resultado.mensagem });
           return {
             ok: false,
@@ -174,6 +194,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAtleta(resultado.atleta);
         setEstado("atleta");
         setAviso(null);
+        setOfflinePerfil(Boolean(resultado.offline));
+
+        if (!resultado.offline) {
+          void salvarCache(userId, "perfil", resultado.atleta);
+        }
+
         return { ok: true };
       } catch (erro) {
         console.error(
@@ -182,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
         setAtleta(null);
         setEstado("deslogado");
+        setOfflinePerfil(false);
         setAviso({
           codigo: "conexao",
           mensagem:
@@ -235,6 +262,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (evento === "SIGNED_OUT") {
         setAtleta(null);
         setEstado("deslogado");
+        setOfflinePerfil(false);
       }
     });
 
@@ -275,14 +303,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const sair = useCallback(async () => {
+    const userId = atleta?.userId;
+
     await supabase.auth.signOut().catch(() => undefined);
     setAtleta(null);
     setEstado("deslogado");
     setAviso(null);
-  }, []);
+    setOfflinePerfil(false);
+
+    if (userId) {
+      void limparCacheUsuario(userId);
+    }
+  }, [atleta?.userId]);
 
   const atualizarAtletaLocal = useCallback((novoAtleta: Atleta) => {
     setAtleta(novoAtleta);
+    setOfflinePerfil(false);
+    if (novoAtleta.userId) {
+      void salvarCache(novoAtleta.userId, "perfil", novoAtleta);
+    }
   }, []);
 
   const recarregarAtleta = useCallback(async () => {
@@ -296,6 +335,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (error || !data) {
       if (error) {
+        if (ehErroDeRede(error)) {
+          setOfflinePerfil(true);
+          return null;
+        }
         console.error("[Supabase] recarregar atleta:", error.message);
       }
       return null;
@@ -303,6 +346,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const atualizado = mapearAtleta(data as Registro);
     setAtleta(atualizado);
+    setOfflinePerfil(false);
+    void salvarCache(atleta.userId, "perfil", atualizado);
     return atualizado;
   }, [atleta?.userId]);
 
@@ -313,6 +358,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       atleta,
       estado,
       aviso,
+      offlinePerfil,
       entrar,
       sair,
       atualizarAtletaLocal,
@@ -323,6 +369,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       atleta,
       estado,
       aviso,
+      offlinePerfil,
       entrar,
       sair,
       atualizarAtletaLocal,

@@ -1,0 +1,19 @@
+﻿{
+  "cli": {
+    "version": ">= 16.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://pqetrvpivwhuhwvbulep.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxZXRydnBpdndodWh3dmJ1bGVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjY2OTEsImV4cCI6MjExMTIwMjY5MX0.6VvnZ0NIOV-IeGMPjE0XpF0zjZOssGe0MfYR9k774X4"
+      }
+    },
+    "production": {}
+  }
+}

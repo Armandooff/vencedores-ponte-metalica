@@ -49,10 +49,7 @@ export default function Inicio() {
     .sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`))[0];
 
   const ultimasNoticias = noticias.slice(0, 2);
-  const erroVisivel =
-    (!eventos.length && erroAgenda) || (!noticias.length && erroNoticias)
-      ? erroAgenda ?? erroNoticias
-      : null;
+  const erroVisivel = erroAgenda ?? erroNoticias;
 
   const atualizar = async () => {
     setAtualizando(true);
